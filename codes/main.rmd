@@ -126,7 +126,8 @@ kable(names(data)[!sapply(data, is.factor)])
 <details>
 <summary>Nominal or Ordinal Variables</summary>
 ```{r}
-kable(names(data)[sapply(data, is.factor)])
+nominal_variables <- names(data)[sapply(data, is.factor)]
+kable(nominal_variables)
 ```
 </details>
 
@@ -176,7 +177,7 @@ plot_histogram <- function(
     }
 
     bin_width <- 2 * IQR(x) / length(x)^(1 / 3)
-    bin_width <- bin_width |> ceiling()
+    bin_width <- max(1, round(bin_width))
 
 
     min_x <- min(x)
@@ -257,4 +258,93 @@ plot_histogram(
     title_text = "FD for age at first pregnancy",
     x_axis_text = "age"
 )
+```
+
+For duration_of_current_pregnancy
+```{r}
+plot_histogram(
+    x = data$duration_of_current_pregnancy,
+    title_text = "FD for duration of current pregnancy",
+    x_axis_text = "months"
+)
+```
+
+For number_of_living_children
+```{r}
+plot_histogram(
+    x = data$number_of_living_children,
+    title_text = "FD for number of living children",
+    x_axis_text = "living children"
+)
+```
+
+For living_children_plus_current_pregnancy
+```{r}
+plot_histogram(
+    x = data$living_children_plus_current_pregnancy,
+    title_text = "FD for living children plus current pregnancy",
+    x_axis_text = "children"
+)
+```
+
+
+For how_many_pregnancies_have_you_had_that_did_not_end_in_a_live_birth
+```{r}
+plot_histogram(
+    x = data$how_many_pregnancies_have_you_had_that_did_not_end_in_a_live_birth,
+    title_text = "FD for pregnancies that did not end in a live birth",
+    x_axis_text = "babies"
+)
+```
+
+For total_number_of_all_pregnancies
+```{r}
+plot_histogram(
+    x = data$total_number_of_all_pregnancies,
+    title_text = "FD for total number of pregnancies",
+    x_axis_text = "babies"
+)
+```
+
+<details>
+<summary>Show plot_bar definition</summary>
+```{r}
+plot_bar <- function(
+        x, title_text, x_axis_text,
+        y_axis_text = "Frequency"
+    ) {
+
+    ggplot(
+        data = data.frame(x = na.omit(x)),
+        mapping = aes(x = x)
+        ) +
+        geom_bar(
+            fill = "turquoise",
+            color = "white"
+        ) +
+        labs(
+            title = title_text,
+            x = x_axis_text,
+            y = y_axis_text
+        ) +
+        theme_minimal() +
+        theme(
+            plot.title = element_text(hjust = 0.5)
+        )
+}
+
+```
+</details>
+
+```{r}
+for (variable in nominal_variables) {
+    print(c("For ", str(variable)))
+    print(
+        plot_bar(
+            x = data[[variable]],
+            title_text = paste("Distribution of", str_to_title(str_replace_all(variable, "_", " "))),
+            x_axis_text = str_to_title(str_replace_all(variable, "_", " "))
+        )
+    )
+}
 ```
