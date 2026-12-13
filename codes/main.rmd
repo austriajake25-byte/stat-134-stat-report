@@ -6,46 +6,15 @@ output: html_document
 
 ```{r}
 suppressPackageStartupMessages({
-    library(readxl)
     library(dplyr)
     library(knitr)
 })
 
-data <- read.csv("../datasets/dataset.csv")
-variables_catalog <- read_excel("../datasets/Stat Report - variables.xlsx", col_names = FALSE)
+data <- readRDS("../datasets/renamed_dataset.rds")
 
-data <- data |>
-    rename(
-        respondent_id = X,
-        age = V012,
-        residence_type = V102,
-        highest_education = V106
-    )
+as.integer(data$wealth_index)
 
 
-
-
-data <- data |>
-	mutate(
-		residence_type = factor(
-			residence_type,
-			levels = c(1, 2),
-			labels = c("Urban", "Rural")
-		)
-	)
-
-
-
-print(data$residence_type[data$residence_type == "Rural"])
-data$residence_type
-
-
-str(variables_catalog)
-knitr::kable(
-	variables_catalog,
-	col.names = c("Variable", "Description", "Code"),
-	na = ""
-)
-
+kable(data)
 # end
 ```
