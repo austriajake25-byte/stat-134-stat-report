@@ -354,237 +354,554 @@ display: none;
 </div>
 
 
-<pre class="r"><code>suppressPackageStartupMessages({
+<pre class="r"><code>suppressWarnings(
+suppressPackageStartupMessages({
     library(dplyr)
     library(knitr)
     library(ggplot2)
-})</code></pre>
-<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.5.3</code></pre>
-<pre class="r"><code>data &lt;- readRDS(&quot;../datasets/renamed_dataset.rds&quot;)</code></pre>
-<p>Here are the column names. They can be used as variables. Example:
-data$respondents_current_age</p>
-<pre class="r"><code>kable(
-    data.frame(
-        Number = seq_along(colnames(data)),
-        Variable = colnames(data)
-    ),
-    caption = &quot;Dataset Variables&quot;
-)</code></pre>
+    library(readxl)
+    library(stringr)
+}))
+
+data &lt;- readRDS(&quot;../datasets/renamed_dataset.rds&quot;)</code></pre>
+Here are the column names. They can be used as variables. Example:
+data$respondents_current_age
+<details>
+<summary>
+Full List of Variables
+</summary>
+<pre class="r"><code>kable(data.frame(Variables = colnames(data)), caption = &quot;Dataset Variables&quot;)</code></pre>
 <table>
 <caption>Dataset Variables</caption>
-<colgroup>
-<col width="9%" />
-<col width="90%" />
-</colgroup>
 <thead>
 <tr class="header">
-<th align="right">Number</th>
-<th align="left">Variable</th>
+<th align="left">Variables</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="right">1</td>
 <td align="left">X</td>
 </tr>
 <tr class="even">
-<td align="right">2</td>
 <td align="left">caseid</td>
 </tr>
 <tr class="odd">
-<td align="right">3</td>
 <td align="left">respondents_current_age</td>
 </tr>
 <tr class="even">
-<td align="right">4</td>
 <td align="left">type_of_place_of_residence</td>
 </tr>
 <tr class="odd">
-<td align="right">5</td>
 <td align="left">highest_educational_level</td>
 </tr>
 <tr class="even">
-<td align="right">6</td>
 <td align="left">number_of_years_completed_at_level_v106</td>
 </tr>
 <tr class="odd">
-<td align="right">7</td>
 <td align="left">religion</td>
 </tr>
 <tr class="even">
-<td align="right">8</td>
 <td align="left">ethnicity</td>
 </tr>
 <tr class="odd">
-<td align="right">9</td>
 <td align="left">education_in_single_years</td>
 </tr>
 <tr class="even">
-<td align="right">10</td>
 <td align="left">educational_attainment</td>
 </tr>
 <tr class="odd">
-<td align="right">11</td>
 <td align="left">wealth_index</td>
 </tr>
 <tr class="even">
-<td align="right">12</td>
 <td align="left">total_children_ever_born</td>
 </tr>
 <tr class="odd">
-<td align="right">13</td>
 <td align="left">births_in_last_5_years</td>
 </tr>
 <tr class="even">
-<td align="right">14</td>
 <td align="left">births_in_past_year</td>
 </tr>
 <tr class="odd">
-<td align="right">15</td>
 <td align="left">age_of_respondent_at_1st_birth</td>
 </tr>
 <tr class="even">
-<td align="right">16</td>
 <td align="left">currently_pregnant</td>
 </tr>
 <tr class="odd">
-<td align="right">17</td>
 <td align="left">duration_of_current_pregnancy</td>
 </tr>
 <tr class="even">
-<td align="right">18</td>
 <td align="left">menstruated_in_last_six_weeks</td>
 </tr>
 <tr class="odd">
-<td align="right">19</td>
 <td align="left">knowledge_of_ovulatory_cycle</td>
 </tr>
 <tr class="even">
-<td align="right">20</td>
 <td align="left">number_of_living_children</td>
 </tr>
 <tr class="odd">
-<td align="right">21</td>
 <td align="left">living_children_plus_current_pregnancy</td>
 </tr>
 <tr class="even">
-<td align="right">22</td>
 <td align="left">marriage_to_first_birth_interval_months</td>
 </tr>
 <tr class="odd">
-<td align="right">23</td>
 <td align="left">can_women_get_pregnant_after_birth_and_before_period</td>
 </tr>
 <tr class="even">
-<td align="right">24</td>
 <td align="left">knowledge_of_any_contraceptive_method</td>
 </tr>
 <tr class="odd">
-<td align="right">25</td>
 <td align="left">ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</td>
 </tr>
 <tr class="even">
-<td align="right">26</td>
 <td align="left">current_contraceptive_method</td>
 </tr>
 <tr class="odd">
-<td align="right">27</td>
 <td align="left">current_use_by_method_type</td>
 </tr>
 <tr class="even">
-<td align="right">28</td>
 <td align="left">years_since_sterilization</td>
 </tr>
 <tr class="odd">
-<td align="right">29</td>
 <td align="left">age_at_sterilization</td>
 </tr>
 <tr class="even">
-<td align="right">30</td>
 <td align="left">intention_to_use</td>
 </tr>
 <tr class="odd">
-<td align="right">31</td>
 <td align="left">preferred_future_method</td>
 </tr>
 <tr class="even">
-<td align="right">32</td>
 <td align="left">contraceptive_use_and_intention</td>
 </tr>
 <tr class="odd">
-<td align="right">33</td>
 <td align="left">heard_family_planning_on_radio_last_few_months</td>
 </tr>
 <tr class="even">
-<td align="right">34</td>
 <td align="left">heard_family_planning_on_tv_last_few_months</td>
 </tr>
 <tr class="odd">
-<td align="right">35</td>
 <td align="left">heard_family_planning_in_newspaper_or_magazine_last_few_months</td>
 </tr>
 <tr class="even">
-<td align="right">36</td>
 <td align="left">heard_family_planning_by_text_messages_on_mobile_phone</td>
 </tr>
 <tr class="odd">
-<td align="right">37</td>
 <td align="left">current_marital_status</td>
 </tr>
 <tr class="even">
-<td align="right">38</td>
 <td align="left">currently_or_formerly_or_never_in_union</td>
 </tr>
 <tr class="odd">
-<td align="right">39</td>
 <td align="left">V511</td>
 </tr>
 <tr class="even">
-<td align="right">40</td>
 <td align="left">age_at_first_sex</td>
 </tr>
 <tr class="odd">
-<td align="right">41</td>
 <td align="left">ever_been_married_or_in_union</td>
 </tr>
 <tr class="even">
-<td align="right">42</td>
 <td align="left">fertility_preference</td>
 </tr>
 <tr class="odd">
-<td align="right">43</td>
 <td align="left">ideal_number_of_children</td>
 </tr>
 <tr class="even">
-<td align="right">44</td>
 <td align="left">decision_maker_for_using_contraception</td>
 </tr>
 <tr class="odd">
-<td align="right">45</td>
 <td align="left">decision_maker_for_not_using_contraception</td>
 </tr>
 <tr class="even">
-<td align="right">46</td>
 <td align="left">have_you_ever_had_a_pregnancy_that_did_not_end_in_a_live_birth</td>
 </tr>
 <tr class="odd">
-<td align="right">47</td>
 <td align="left">how_many_pregnancies_have_you_had_that_did_not_end_in_a_live_birth</td>
 </tr>
 <tr class="even">
-<td align="right">48</td>
 <td align="left">total_number_of_all_pregnancies</td>
 </tr>
 <tr class="odd">
-<td align="right">49</td>
 <td align="left">age_at_first_menstrual_period</td>
 </tr>
 <tr class="even">
-<td align="right">50</td>
 <td align="left">read_information_about_contraception_on_the_internet</td>
 </tr>
 </tbody>
 </table>
+</details>
+<details>
+<summary>
+Variables with NA
+</summary>
+<pre class="r"><code>kable(
+data.frame(&quot;Variables with NA&quot; = colnames(data)[colSums(is.na(data)) &gt; 0])
+)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Variables.with.NA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">number_of_years_completed_at_level_v106</td>
+</tr>
+<tr class="even">
+<td align="left">age_of_respondent_at_1st_birth</td>
+</tr>
+<tr class="odd">
+<td align="left">duration_of_current_pregnancy</td>
+</tr>
+<tr class="even">
+<td align="left">marriage_to_first_birth_interval_months</td>
+</tr>
+<tr class="odd">
+<td align="left">ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</td>
+</tr>
+<tr class="even">
+<td align="left">years_since_sterilization</td>
+</tr>
+<tr class="odd">
+<td align="left">age_at_sterilization</td>
+</tr>
+<tr class="even">
+<td align="left">intention_to_use</td>
+</tr>
+<tr class="odd">
+<td align="left">V511</td>
+</tr>
+<tr class="even">
+<td align="left">ever_been_married_or_in_union</td>
+</tr>
+<tr class="odd">
+<td align="left">decision_maker_for_using_contraception</td>
+</tr>
+<tr class="even">
+<td align="left">decision_maker_for_not_using_contraception</td>
+</tr>
+<tr class="odd">
+<td align="left">how_many_pregnancies_have_you_had_that_did_not_end_in_a_live_birth</td>
+</tr>
+<tr class="even">
+<td align="left">age_at_first_menstrual_period</td>
+</tr>
+</tbody>
+</table>
+</details>
+<details>
+<summary>
+Interval or Ratio Variables
+</summary>
+<pre class="r"><code>kable(names(data)[!sapply(data, is.factor)])</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">x</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">X</td>
+</tr>
+<tr class="even">
+<td align="left">caseid</td>
+</tr>
+<tr class="odd">
+<td align="left">respondents_current_age</td>
+</tr>
+<tr class="even">
+<td align="left">number_of_years_completed_at_level_v106</td>
+</tr>
+<tr class="odd">
+<td align="left">education_in_single_years</td>
+</tr>
+<tr class="even">
+<td align="left">total_children_ever_born</td>
+</tr>
+<tr class="odd">
+<td align="left">births_in_last_5_years</td>
+</tr>
+<tr class="even">
+<td align="left">births_in_past_year</td>
+</tr>
+<tr class="odd">
+<td align="left">age_of_respondent_at_1st_birth</td>
+</tr>
+<tr class="even">
+<td align="left">duration_of_current_pregnancy</td>
+</tr>
+<tr class="odd">
+<td align="left">number_of_living_children</td>
+</tr>
+<tr class="even">
+<td align="left">living_children_plus_current_pregnancy</td>
+</tr>
+<tr class="odd">
+<td align="left">marriage_to_first_birth_interval_months</td>
+</tr>
+<tr class="even">
+<td align="left">V511</td>
+</tr>
+<tr class="odd">
+<td align="left">age_at_first_sex</td>
+</tr>
+<tr class="even">
+<td align="left">ideal_number_of_children</td>
+</tr>
+<tr class="odd">
+<td align="left">how_many_pregnancies_have_you_had_that_did_not_end_in_a_live_birth</td>
+</tr>
+<tr class="even">
+<td align="left">total_number_of_all_pregnancies</td>
+</tr>
+<tr class="odd">
+<td align="left">age_at_first_menstrual_period</td>
+</tr>
+</tbody>
+</table>
+</details>
+<details>
+<summary>
+Nominal or Ordinal Variables
+</summary>
+<pre class="r"><code>kable(names(data)[sapply(data, is.factor)])</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">x</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">type_of_place_of_residence</td>
+</tr>
+<tr class="even">
+<td align="left">highest_educational_level</td>
+</tr>
+<tr class="odd">
+<td align="left">religion</td>
+</tr>
+<tr class="even">
+<td align="left">ethnicity</td>
+</tr>
+<tr class="odd">
+<td align="left">educational_attainment</td>
+</tr>
+<tr class="even">
+<td align="left">wealth_index</td>
+</tr>
+<tr class="odd">
+<td align="left">currently_pregnant</td>
+</tr>
+<tr class="even">
+<td align="left">menstruated_in_last_six_weeks</td>
+</tr>
+<tr class="odd">
+<td align="left">knowledge_of_ovulatory_cycle</td>
+</tr>
+<tr class="even">
+<td align="left">can_women_get_pregnant_after_birth_and_before_period</td>
+</tr>
+<tr class="odd">
+<td align="left">knowledge_of_any_contraceptive_method</td>
+</tr>
+<tr class="even">
+<td align="left">ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</td>
+</tr>
+<tr class="odd">
+<td align="left">current_contraceptive_method</td>
+</tr>
+<tr class="even">
+<td align="left">current_use_by_method_type</td>
+</tr>
+<tr class="odd">
+<td align="left">years_since_sterilization</td>
+</tr>
+<tr class="even">
+<td align="left">age_at_sterilization</td>
+</tr>
+<tr class="odd">
+<td align="left">intention_to_use</td>
+</tr>
+<tr class="even">
+<td align="left">preferred_future_method</td>
+</tr>
+<tr class="odd">
+<td align="left">contraceptive_use_and_intention</td>
+</tr>
+<tr class="even">
+<td align="left">heard_family_planning_on_radio_last_few_months</td>
+</tr>
+<tr class="odd">
+<td align="left">heard_family_planning_on_tv_last_few_months</td>
+</tr>
+<tr class="even">
+<td align="left">heard_family_planning_in_newspaper_or_magazine_last_few_months</td>
+</tr>
+<tr class="odd">
+<td align="left">heard_family_planning_by_text_messages_on_mobile_phone</td>
+</tr>
+<tr class="even">
+<td align="left">current_marital_status</td>
+</tr>
+<tr class="odd">
+<td align="left">currently_or_formerly_or_never_in_union</td>
+</tr>
+<tr class="even">
+<td align="left">ever_been_married_or_in_union</td>
+</tr>
+<tr class="odd">
+<td align="left">fertility_preference</td>
+</tr>
+<tr class="even">
+<td align="left">decision_maker_for_using_contraception</td>
+</tr>
+<tr class="odd">
+<td align="left">decision_maker_for_not_using_contraception</td>
+</tr>
+<tr class="even">
+<td align="left">have_you_ever_had_a_pregnancy_that_did_not_end_in_a_live_birth</td>
+</tr>
+<tr class="odd">
+<td align="left">read_information_about_contraception_on_the_internet</td>
+</tr>
+</tbody>
+</table>
+</details>
+<details>
+<summary>
+Code for getting variables with special values
+</summary>
+<pre class="r"><code>variables_catalog &lt;- read_excel(
+    path = &quot;../datasets/Stat Report - variables.xlsx&quot;,
+    col_names = FALSE
+)</code></pre>
+<pre><code>## New names:
+## • `` -&gt; `...1`
+## • `` -&gt; `...2`
+## • `` -&gt; `...3`</code></pre>
+<pre class="r"><code># Get variable codes and descriptions from catalog
+variable_codes &lt;- variables_catalog[[1]][!is.na(variables_catalog[[1]])]
+descriptions &lt;- variables_catalog[[2]][!is.na(variables_catalog[[1]])]
+
+descriptions &lt;- descriptions |&gt;
+    str_to_lower() |&gt;
+    str_replace_all(pattern = &quot; &quot;, replacement = &quot;_&quot;) |&gt;
+    str_replace_all(pattern = &quot;\\/&quot;, replacement = &quot;_or_&quot;) |&gt;
+    str_replace_all(pattern = &quot;\\+&quot;, replacement = &quot;plus&quot;) |&gt;
+    str_remove_all(&quot;[^a-z0-9_]&quot;)
+
+variables_with_spec &lt;- data.frame(
+    variable = character(),
+    special_code = numeric(),
+    special_label = character()
+)
+
+for (i in seq_along(variable_codes)) {
+
+    variable &lt;- descriptions[i]
+    original_variable &lt;- variable_codes[i]
+
+    if (!variable %in% names(data) || is.factor(data[[variable]])) {
+        next
+    }
+
+    start &lt;- match(original_variable, variables_catalog[[1]])
+
+    if (i &lt; length(variable_codes)) {
+        next_start &lt;- match(
+            variable_codes[i + 1],
+            variables_catalog[[1]]
+        )
+    } else {
+        next_start &lt;- nrow(variables_catalog) + 1
+    }
+
+    rows &lt;- (start + 1):(next_start - 1)
+
+    codes &lt;- variables_catalog[[3]][rows]
+    labels &lt;- variables_catalog[[2]][rows]
+
+    valid &lt;- !is.na(codes) &amp; !is.na(labels)
+
+    codes &lt;- as.numeric(codes[valid])
+    labels &lt;- as.character(labels[valid])
+
+    if (length(codes) == 0) {
+        next
+    }
+
+    observed &lt;- unique(data[[variable]][!is.na(data[[variable]])])
+
+    found &lt;- codes %in% observed
+
+    if (any(found)) {
+        variables_with_spec &lt;- rbind(
+            variables_with_spec,
+            data.frame(
+                variable = variable,
+                special_code = codes[found],
+                special_label = labels[found]
+            )
+        )
+    }
+}</code></pre>
+</details>
+<details>
+<summary>
+Interval or Ratio Variables with Special Values
+</summary>
+<pre class="r"><code>variables_with_spec |&gt;
+    group_by(variable) |&gt;
+    mutate(Variables = if_else(
+        condition = row_number() == 1,
+        true = variable,
+        false = &quot;&quot;)) |&gt;
+    ungroup() |&gt;
+    select(Variables, `Special Values` = special_label) |&gt;
+    kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Variables</th>
+<th align="left">Special Values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">births_in_last_5_years</td>
+<td align="left">No births</td>
+</tr>
+<tr class="even">
+<td align="left">births_in_past_year</td>
+<td align="left">No births</td>
+</tr>
+<tr class="odd">
+<td align="left">marriage_to_first_birth_interval_months</td>
+<td align="left">Negative Interval</td>
+</tr>
+<tr class="even">
+<td align="left">age_at_first_sex</td>
+<td align="left">Not had sex</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Inconsistent</td>
+</tr>
+<tr class="even">
+<td align="left">ideal_number_of_children</td>
+<td align="left">Non-numeric response</td>
+</tr>
+<tr class="odd">
+<td align="left">age_at_first_menstrual_period</td>
+<td align="left">Don’t know</td>
+</tr>
+</tbody>
+</table>
+</details>
 <p>Here is the full renamed dataset.csv. The full file is too big, so I
 only show 10 observations. In reality, we have 2547 obs.</p>
 <pre class="r"><code>kable(head(data, 10))</code></pre>

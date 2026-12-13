@@ -8,11 +8,14 @@ output:
 
 
 ```{r}
+suppressWarnings(
 suppressPackageStartupMessages({
     library(dplyr)
     library(knitr)
     library(ggplot2)
-})
+    library(readxl)
+    library(stringr)
+}))
 
 data <- readRDS("../datasets/renamed_dataset.rds")
 
@@ -20,16 +23,123 @@ data <- readRDS("../datasets/renamed_dataset.rds")
 ```
 Here are the column names. They can be used as variables.
 Example: data$respondents_current_age
-
+<details>
+<summary>Full List of Variables</summary>
+```{r}
+kable(data.frame(Variables = colnames(data)), caption = "Dataset Variables")
+```
+</details>
+<details>
+<summary>Variables with NA</summary>
 ```{r}
 kable(
-	data.frame(
-		Number = seq_along(colnames(data)),
-		Variable = colnames(data)
-	),
-	caption = "Dataset Variables"
+data.frame("Variables with NA" = colnames(data)[colSums(is.na(data)) > 0])
 )
 ```
+</details>
+<details>
+<summary>Interval or Ratio Variables</summary>
+```{r}
+kable(names(data)[!sapply(data, is.factor)])
+```
+</details>
+<details>
+<summary>Nominal or Ordinal Variables</summary>
+```{r}
+kable(names(data)[sapply(data, is.factor)])
+```
+</details>
+
+<details>
+<summary>Code for getting variables with special values</summary>
+```{r}
+variables_catalog <- read_excel(
+    path = "../datasets/Stat Report - variables.xlsx",
+    col_names = FALSE
+)
+# Get variable codes and descriptions from catalog
+variable_codes <- variables_catalog[[1]][!is.na(variables_catalog[[1]])]
+descriptions <- variables_catalog[[2]][!is.na(variables_catalog[[1]])]
+
+descriptions <- descriptions |>
+    str_to_lower() |>
+    str_replace_all(pattern = " ", replacement = "_") |>
+    str_replace_all(pattern = "\\/", replacement = "_or_") |>
+    str_replace_all(pattern = "\\+", replacement = "plus") |>
+    str_remove_all("[^a-z0-9_]")
+
+variables_with_spec <- data.frame(
+    variable = character(),
+    special_code = numeric(),
+    special_label = character()
+)
+
+for (i in seq_along(variable_codes)) {
+
+    variable <- descriptions[i]
+    original_variable <- variable_codes[i]
+
+    if (!variable %in% names(data) || is.factor(data[[variable]])) {
+        next
+    }
+
+    start <- match(original_variable, variables_catalog[[1]])
+
+    if (i < length(variable_codes)) {
+        next_start <- match(
+            variable_codes[i + 1],
+            variables_catalog[[1]]
+        )
+    } else {
+        next_start <- nrow(variables_catalog) + 1
+    }
+
+    rows <- (start + 1):(next_start - 1)
+
+    codes <- variables_catalog[[3]][rows]
+    labels <- variables_catalog[[2]][rows]
+
+    valid <- !is.na(codes) & !is.na(labels)
+
+    codes <- as.numeric(codes[valid])
+    labels <- as.character(labels[valid])
+
+    if (length(codes) == 0) {
+        next
+    }
+
+    observed <- unique(data[[variable]][!is.na(data[[variable]])])
+
+    found <- codes %in% observed
+
+    if (any(found)) {
+        variables_with_spec <- rbind(
+            variables_with_spec,
+            data.frame(
+                variable = variable,
+                special_code = codes[found],
+                special_label = labels[found]
+            )
+        )
+    }
+}
+```
+</details>
+
+<details>
+<summary>Interval or Ratio Variables with Special Values</summary>
+```{r}
+variables_with_spec |>
+    group_by(variable) |>
+    mutate(Variables = if_else(
+        condition = row_number() == 1,
+        true = variable,
+        false = "")) |>
+    ungroup() |>
+    select(Variables, `Special Values` = special_label) |>
+    kable()
+```
+</details>
 
 Here is the full renamed dataset.csv.
 The full file is too big, so I only show
@@ -74,6 +184,7 @@ plot_histogram <- function(
 ```
 </details>
 
+
 ```{r}
 
 plot_histogram(
@@ -88,3 +199,6 @@ plot_histogram(
     x_axis_text = "Age"
 )
 ```
+
+
+
