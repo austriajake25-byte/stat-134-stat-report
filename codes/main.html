@@ -354,6 +354,10 @@ display: none;
 </div>
 
 
+<details>
+<summary>
+Code for fetching data
+</summary>
 <pre class="r"><code>suppressWarnings(
 suppressPackageStartupMessages({
     library(dplyr)
@@ -364,6 +368,87 @@ suppressPackageStartupMessages({
 }))
 
 data &lt;- readRDS(&quot;../datasets/renamed_dataset.rds&quot;)</code></pre>
+</details>
+<details>
+<summary>
+Code for getting variables with special values
+</summary>
+<pre class="r"><code>variables_catalog &lt;- read_excel(
+    path = &quot;../datasets/Stat Report - variables.xlsx&quot;,
+    col_names = FALSE
+)</code></pre>
+<pre><code>## New names:
+## • `` -&gt; `...1`
+## • `` -&gt; `...2`
+## • `` -&gt; `...3`</code></pre>
+<pre class="r"><code># Get variable codes and descriptions from catalog
+variable_codes &lt;- variables_catalog[[1]][!is.na(variables_catalog[[1]])]
+descriptions &lt;- variables_catalog[[2]][!is.na(variables_catalog[[1]])]
+
+descriptions &lt;- descriptions |&gt;
+    str_to_lower() |&gt;
+    str_replace_all(pattern = &quot; &quot;, replacement = &quot;_&quot;) |&gt;
+    str_replace_all(pattern = &quot;\\/&quot;, replacement = &quot;_or_&quot;) |&gt;
+    str_replace_all(pattern = &quot;\\+&quot;, replacement = &quot;plus&quot;) |&gt;
+    str_remove_all(&quot;[^a-z0-9_]&quot;)
+
+variables_with_spec &lt;- data.frame(
+    variable = character(),
+    special_code = numeric(),
+    special_label = character()
+)
+
+for (i in seq_along(variable_codes)) {
+
+    variable &lt;- descriptions[i]
+    original_variable &lt;- variable_codes[i]
+
+    if (!variable %in% names(data) || is.factor(data[[variable]])) {
+        next
+    }
+
+    start &lt;- match(original_variable, variables_catalog[[1]])
+
+    if (i &lt; length(variable_codes)) {
+        next_start &lt;- match(
+            variable_codes[i + 1],
+            variables_catalog[[1]]
+        )
+    } else {
+        next_start &lt;- nrow(variables_catalog) + 1
+    }
+
+    rows &lt;- (start + 1):(next_start - 1)
+
+    codes &lt;- variables_catalog[[3]][rows]
+    labels &lt;- variables_catalog[[2]][rows]
+
+    valid &lt;- !is.na(codes) &amp; !is.na(labels)
+
+    codes &lt;- as.numeric(codes[valid])
+    labels &lt;- as.character(labels[valid])
+
+    if (length(codes) == 0) {
+        next
+    }
+
+    observed &lt;- unique(data[[variable]][!is.na(data[[variable]])])
+
+    found &lt;- codes %in% observed
+
+    if (any(found)) {
+        variables_with_spec &lt;- rbind(
+            variables_with_spec,
+            data.frame(
+                variable = variable,
+                special_code = codes[found],
+                special_label = labels[found]
+            )
+        )
+    }
+}</code></pre>
+</details>
+<p><br></p>
 Here are the column names. They can be used as variables. Example:
 data$respondents_current_age
 <details>
@@ -773,85 +858,6 @@ Nominal or Ordinal Variables
 </details>
 <details>
 <summary>
-Code for getting variables with special values
-</summary>
-<pre class="r"><code>variables_catalog &lt;- read_excel(
-    path = &quot;../datasets/Stat Report - variables.xlsx&quot;,
-    col_names = FALSE
-)</code></pre>
-<pre><code>## New names:
-## • `` -&gt; `...1`
-## • `` -&gt; `...2`
-## • `` -&gt; `...3`</code></pre>
-<pre class="r"><code># Get variable codes and descriptions from catalog
-variable_codes &lt;- variables_catalog[[1]][!is.na(variables_catalog[[1]])]
-descriptions &lt;- variables_catalog[[2]][!is.na(variables_catalog[[1]])]
-
-descriptions &lt;- descriptions |&gt;
-    str_to_lower() |&gt;
-    str_replace_all(pattern = &quot; &quot;, replacement = &quot;_&quot;) |&gt;
-    str_replace_all(pattern = &quot;\\/&quot;, replacement = &quot;_or_&quot;) |&gt;
-    str_replace_all(pattern = &quot;\\+&quot;, replacement = &quot;plus&quot;) |&gt;
-    str_remove_all(&quot;[^a-z0-9_]&quot;)
-
-variables_with_spec &lt;- data.frame(
-    variable = character(),
-    special_code = numeric(),
-    special_label = character()
-)
-
-for (i in seq_along(variable_codes)) {
-
-    variable &lt;- descriptions[i]
-    original_variable &lt;- variable_codes[i]
-
-    if (!variable %in% names(data) || is.factor(data[[variable]])) {
-        next
-    }
-
-    start &lt;- match(original_variable, variables_catalog[[1]])
-
-    if (i &lt; length(variable_codes)) {
-        next_start &lt;- match(
-            variable_codes[i + 1],
-            variables_catalog[[1]]
-        )
-    } else {
-        next_start &lt;- nrow(variables_catalog) + 1
-    }
-
-    rows &lt;- (start + 1):(next_start - 1)
-
-    codes &lt;- variables_catalog[[3]][rows]
-    labels &lt;- variables_catalog[[2]][rows]
-
-    valid &lt;- !is.na(codes) &amp; !is.na(labels)
-
-    codes &lt;- as.numeric(codes[valid])
-    labels &lt;- as.character(labels[valid])
-
-    if (length(codes) == 0) {
-        next
-    }
-
-    observed &lt;- unique(data[[variable]][!is.na(data[[variable]])])
-
-    found &lt;- codes %in% observed
-
-    if (any(found)) {
-        variables_with_spec &lt;- rbind(
-            variables_with_spec,
-            data.frame(
-                variable = variable,
-                special_code = codes[found],
-                special_label = labels[found]
-            )
-        )
-    }
-}</code></pre>
-</details>
-<details>
-<summary>
 Interval or Ratio Variables with Special Values
 </summary>
 <pre class="r"><code>variables_with_spec |&gt;
@@ -902,6 +908,7 @@ Interval or Ratio Variables with Special Values
 </tbody>
 </table>
 </details>
+<p><br></p>
 <p>Here is the full renamed dataset.csv. The full file is too big, so I
 only show 10 observations. In reality, we have 2547 obs.</p>
 <pre class="r"><code>kable(head(data, 10))</code></pre>
@@ -1535,6 +1542,7 @@ only show 10 observations. In reality, we have 2547 obs.</p>
 </tr>
 </tbody>
 </table>
+<p><br></p>
 <p>Let’s go to some data visualizations.</p>
 <p>Here’s a frequency graph of respondents_current_age.</p>
 <details>

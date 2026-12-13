@@ -7,6 +7,8 @@ output:
 ---
 
 
+<details> 
+<summary>Code for fetching data</summary>
 ```{r}
 suppressWarnings(
 suppressPackageStartupMessages({
@@ -18,35 +20,6 @@ suppressPackageStartupMessages({
 }))
 
 data <- readRDS("../datasets/renamed_dataset.rds")
-
-
-```
-Here are the column names. They can be used as variables.
-Example: data$respondents_current_age
-<details>
-<summary>Full List of Variables</summary>
-```{r}
-kable(data.frame(Variables = colnames(data)), caption = "Dataset Variables")
-```
-</details>
-<details>
-<summary>Variables with NA</summary>
-```{r}
-kable(
-data.frame("Variables with NA" = colnames(data)[colSums(is.na(data)) > 0])
-)
-```
-</details>
-<details>
-<summary>Interval or Ratio Variables</summary>
-```{r}
-kable(names(data)[!sapply(data, is.factor)])
-```
-</details>
-<details>
-<summary>Nominal or Ordinal Variables</summary>
-```{r}
-kable(names(data)[sapply(data, is.factor)])
 ```
 </details>
 
@@ -126,6 +99,37 @@ for (i in seq_along(variable_codes)) {
 ```
 </details>
 
+<br>
+
+Here are the column names. They can be used as variables.
+Example: data$respondents_current_age
+<details>
+<summary>Full List of Variables</summary>
+```{r}
+kable(data.frame(Variables = colnames(data)), caption = "Dataset Variables")
+```
+</details>
+<details>
+<summary>Variables with NA</summary>
+```{r}
+kable(
+data.frame("Variables with NA" = colnames(data)[colSums(is.na(data)) > 0])
+)
+```
+</details>
+<details>
+<summary>Interval or Ratio Variables</summary>
+```{r}
+kable(names(data)[!sapply(data, is.factor)])
+```
+</details>
+<details>
+<summary>Nominal or Ordinal Variables</summary>
+```{r}
+kable(names(data)[sapply(data, is.factor)])
+```
+</details>
+
 <details>
 <summary>Interval or Ratio Variables with Special Values</summary>
 ```{r}
@@ -141,6 +145,8 @@ variables_with_spec |>
 ```
 </details>
 
+<br>
+
 Here is the full renamed dataset.csv.
 The full file is too big, so I only show
 10 observations. In reality, we have 2547 obs.
@@ -148,6 +154,8 @@ The full file is too big, so I only show
 ```{r}
 kable(head(data, 10))
 ```
+
+<br>
 
 Let's go to some data visualizations.
 
@@ -199,6 +207,4 @@ plot_histogram(
     x_axis_text = "Age"
 )
 ```
-
-
 
