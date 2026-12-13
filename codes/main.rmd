@@ -169,38 +169,53 @@ plot_histogram <- function(
         y_axis_text = "Frequency"
     ) {
     x <- na.omit(x)
-    bin_width <- 2 * IQR(x) / length(x)^(1 / 3)
-    bin_width <- bin_width |> round()
+    x <- x[is.finite(x)]
 
-    ggplot(data, mapping = aes(x = x)) +
+    if (length(x) == 0) {
+        stop("No finite/numeric observations available for the histogram.")
+    }
+
+    bin_width <- 2 * IQR(x) / length(x)^(1 / 3)
+    bin_width <- bin_width |> ceiling()
+
+
+    min_x <- min(x)
+    max_x <- max(x)
+    first_boundary <- if (bin_width %% 2 == 0) {
+        floor(min_x)
+    } else {
+        floor(min_x) - 0.5
+    }
+
+    ggplot(data = data.frame(x = x), mapping = aes(x = x)) +
         geom_histogram(
             binwidth = bin_width,
+            boundary = first_boundary,
             fill = "steelblue",
             color = "white"
         ) +
         scale_x_continuous(
-            breaks = seq(min(x) - 1, max(x) + 1, by = 5)
+            breaks = seq(
+                first_boundary + bin_width / 2,
+                max_x,
+                by = bin_width)
         ) +
         labs(
             title = title_text,
             x = x_axis_text,
             y = y_axis_text
         ) +
-        theme_minimal()
+        theme_minimal() +
+        theme(
+            plot.title = element_text(hjust = 0.5)
+        )
 }
 
 ```
 </details>
 
-
+For respondents_current_age
 ```{r}
-
-plot_histogram(
-    x = data$respondents_current_age,
-    title_text = "Frequency Distribution of Respondents' Age",
-    x_axis_text = "Age"
-)
-
 plot_histogram(
     x = data$respondents_current_age,
     title_text = "Frequency Distribution of Respondents' Age",
@@ -208,3 +223,38 @@ plot_histogram(
 )
 ```
 
+For number_of_years_completed_at_level_v106
+```{r}
+plot_histogram(
+    x = data$number_of_years_completed_at_level_v106,
+    title_text = "FD for Completed Years only in their Highest Education Level",
+    x_axis_text = "Completed Years"
+)
+```
+
+For education_in_single_years
+```{r}
+plot_histogram(
+    x = data$education_in_single_years,
+    title_text = "FD for total years of education",
+    x_axis_text = "years"
+)
+```
+
+For total_children_ever_born
+```{r}
+plot_histogram(
+    x = data$total_children_ever_born,
+    title_text = "FD for total children dead/alive",
+    x_axis_text = "number of children"
+)
+```
+
+For age_of_respondent_at_1st_birth
+```{r}
+plot_histogram(
+    x = data$age_of_respondent_at_1st_birth,
+    title_text = "FD for age at first pregnancy",
+    x_axis_text = "age"
+)
+```
