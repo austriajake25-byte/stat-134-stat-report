@@ -360,21 +360,1791 @@ display: none;
 })</code></pre>
 <pre><code>## Warning: package &#39;readxl&#39; was built under R version 4.5.3</code></pre>
 <pre class="r"><code>data &lt;- read.csv(&quot;../datasets/dataset.csv&quot;)
-variables_catalog &lt;- read_excel(&quot;../datasets/Stat Report - variables.xlsx&quot;)</code></pre>
+variables_catalog &lt;- read_excel(&quot;../datasets/Stat Report - variables.xlsx&quot;, col_names = FALSE)</code></pre>
 <pre><code>## New names:
+## • `` -&gt; `...1`
+## • `` -&gt; `...2`
 ## • `` -&gt; `...3`</code></pre>
 <pre class="r"><code>data &lt;- data |&gt;
     rename(
         respondent_id = X,
-        age = V012
+        age = V012,
+        residence_type = V102,
+        highest_education = V106
     )
 
 
-str(variables_catalog)</code></pre>
-<pre><code>## tibble [300 × 3] (S3: tbl_df/tbl/data.frame)
-##  $ V012                    : chr [1:300] NA &quot;V102&quot; NA NA ...
-##  $ Respondent&#39;s current age: chr [1:300] NA &quot;Type of place of residence&quot; &quot;Urban&quot; &quot;Rural&quot; ...
-##  $ ...3                    : num [1:300] NA NA 1 2 NA NA 0 1 2 3 ...</code></pre>
+
+
+data &lt;- data |&gt;
+    mutate(
+        residence_type = factor(
+            residence_type,
+            levels = c(1, 2),
+            labels = c(&quot;Urban&quot;, &quot;Rural&quot;)
+        )
+    )
+
+
+
+print(data$residence_type[data$residence_type == &quot;Rural&quot;])</code></pre>
+<pre><code>## factor()
+## Levels: Urban Rural</code></pre>
+<pre class="r"><code>data$residence_type</code></pre>
+<pre><code>##    [1] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [13] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [25] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [37] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [49] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [61] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [73] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [85] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##   [97] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [109] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [121] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [133] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [145] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [157] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [169] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [181] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [193] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [205] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [217] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [229] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [241] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [253] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [265] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [277] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [289] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [301] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [313] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [325] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [337] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [349] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [361] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [373] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [385] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [397] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [409] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [421] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [433] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [445] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [457] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [469] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [481] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [493] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [505] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [517] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [529] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [541] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [553] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [565] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [577] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [589] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [601] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [613] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [625] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [637] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [649] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [661] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [673] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [685] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [697] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [709] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [721] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [733] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [745] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [757] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [769] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [781] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [793] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [805] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [817] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [829] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [841] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [853] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [865] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [877] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [889] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [901] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [913] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [925] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [937] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [949] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [961] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [973] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [985] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+##  [997] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1009] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1021] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1033] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1045] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1057] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1069] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1081] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1093] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1105] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1117] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1129] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1141] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1153] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1165] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1177] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1189] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1201] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1213] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1225] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1237] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1249] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1261] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1273] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1285] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1297] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1309] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1321] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1333] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1345] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1357] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1369] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1381] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1393] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1405] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1417] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1429] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1441] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1453] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1465] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1477] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1489] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1501] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1513] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1525] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1537] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1549] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1561] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1573] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1585] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1597] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1609] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1621] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1633] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1645] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1657] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1669] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1681] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1693] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1705] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1717] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1729] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1741] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1753] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1765] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1777] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1789] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1801] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1813] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1825] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1837] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1849] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1861] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1873] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1885] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1897] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1909] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1921] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1933] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1945] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1957] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1969] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1981] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [1993] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2005] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2017] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2029] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2041] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2053] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2065] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2077] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2089] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2101] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2113] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2125] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2137] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2149] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2161] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2173] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2185] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2197] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2209] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2221] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2233] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2245] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2257] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2269] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2281] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2293] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2305] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2317] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2329] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2341] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2353] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2365] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2377] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2389] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2401] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2413] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2425] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2437] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2449] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2461] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2473] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2485] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2497] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2509] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2521] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2533] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2545] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2557] Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban Urban
+## [2569] Urban Urban Urban Urban Urban Urban
+## Levels: Urban Rural</code></pre>
+<pre class="r"><code>str(variables_catalog)</code></pre>
+<pre><code>## tibble [301 × 3] (S3: tbl_df/tbl/data.frame)
+##  $ ...1: chr [1:301] &quot;V012&quot; NA &quot;V102&quot; NA ...
+##  $ ...2: chr [1:301] &quot;Respondent&#39;s current age&quot; NA &quot;Type of place of residence&quot; &quot;Urban&quot; ...
+##  $ ...3: num [1:301] NA NA NA 1 2 NA NA 0 1 2 ...</code></pre>
+<pre class="r"><code>knitr::kable(
+    variables_catalog,
+    col.names = c(&quot;Variable&quot;, &quot;Description&quot;, &quot;Code&quot;),
+    na = &quot;&quot;
+)</code></pre>
+<table>
+<colgroup>
+<col width="11%" />
+<col width="82%" />
+<col width="6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Variable</th>
+<th align="left">Description</th>
+<th align="right">Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">V012</td>
+<td align="left">Respondent’s current age</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V102</td>
+<td align="left">Type of place of residence</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Urban</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Rural</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V106</td>
+<td align="left">Highest Educational Level</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">No education</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Primary</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Secondary</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Higher</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Don’t Know</td>
+<td align="right">8</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V107</td>
+<td align="left">Number of years completed at level V106</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V130</td>
+<td align="left">Religion</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Roman catholic</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Protestant</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Iglesia ni Cristo</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Aglipay</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Islam</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Other Christian</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Other</td>
+<td align="right">96</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">None</td>
+<td align="right">97</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V131</td>
+<td align="left">Ethnicity</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Tagalog</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Cebuano</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Ilokano</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Ilonggo</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Bikolano</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Kapampangan</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Maranao</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Tausog</td>
+<td align="right">8</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Aeta Katutubo</td>
+<td align="right">9</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Akeanon</td>
+<td align="right">10</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Antiquenia</td>
+<td align="right">11</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Ablaan</td>
+<td align="right">12</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Visaya</td>
+<td align="right">13</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Boholano</td>
+<td align="right">14</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Chavacano</td>
+<td align="right">15</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Cuyuno</td>
+<td align="right">16</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Balangao</td>
+<td align="right">17</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Higaonon</td>
+<td align="right">18</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Ibabag</td>
+<td align="right">19</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Aplai</td>
+<td align="right">20</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Tuwali</td>
+<td align="right">21</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Ivatan</td>
+<td align="right">22</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Maguindanaon</td>
+<td align="right">23</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Manobo</td>
+<td align="right">24</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Mandaya</td>
+<td align="right">25</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Masbateno</td>
+<td align="right">26</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Negrense</td>
+<td align="right">27</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Pangadinense</td>
+<td align="right">28</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Romblomanon</td>
+<td align="right">29</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Sama</td>
+<td align="right">30</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Siquijodnon</td>
+<td align="right">31</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Kalibunan</td>
+<td align="right">32</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Surigaonon</td>
+<td align="right">33</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Kaulo</td>
+<td align="right">34</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Teduray</td>
+<td align="right">35</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Tinggian</td>
+<td align="right">36</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Waray</td>
+<td align="right">37</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Kayan</td>
+<td align="right">38</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Bagobo</td>
+<td align="right">39</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Iranon</td>
+<td align="right">40</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Samal Bangingi</td>
+<td align="right">41</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Other</td>
+<td align="right">96</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V133</td>
+<td align="left">Education in single years</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Inconsistent</td>
+<td align="right">97</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Don’t know</td>
+<td align="right">98</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V149</td>
+<td align="left">Educational Attainment</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No education</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Incomplete primary</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Complete primary</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Incomplete secondary</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Complete secondary</td>
+<td align="right">4</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Higher</td>
+<td align="right">5</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Don’t know</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V190</td>
+<td align="left">Wealth Index</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Poorest</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Poorer</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Middle</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Richer</td>
+<td align="right">4</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Richest</td>
+<td align="right">5</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V201</td>
+<td align="left">Total children ever born</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V208</td>
+<td align="left">Births in last 5 years</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No births</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V209</td>
+<td align="left">Births in past year</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">No births</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V212</td>
+<td align="left">Age of respondent at 1st birth</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V213</td>
+<td align="left">Currently pregnant</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No or unsure</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V214</td>
+<td align="left">Duration of current pregnancy</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V216</td>
+<td align="left">Menstruated in last six weeks</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V217</td>
+<td align="left">Knowledge of ovulatory cycle</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">During her period</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">After period ended</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Middle of the cycle</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Before period begins</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">At any time</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Other</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Don’t Know</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V218</td>
+<td align="left">Number of living children</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V219</td>
+<td align="left">Living children + current pregnancy</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V221</td>
+<td align="left">Marriage to first birth interval (months)</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Negative Interval</td>
+<td align="right">996</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V244</td>
+<td align="left">Can women get pregnant after birth and before
+period</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Don’t Know</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V301</td>
+<td align="left">Knowledge of any contraceptive method</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Knows no method</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Knows only folkloric method</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Knows only traditional method</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Knows modern method</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V302A</td>
+<td align="left">Ever used anything or tried to delay or avoid getting
+pregnant</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V312</td>
+<td align="left">Current contraceptive method</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Not using</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Pill</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">IUD</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Injections</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Male condom</td>
+<td align="right">5</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Female sterilization</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Male sterilization</td>
+<td align="right">7</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Calendar or rhythm method/Periodic abstinence</td>
+<td align="right">8</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Withdrawal</td>
+<td align="right">9</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Other traditional method</td>
+<td align="right">10</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Implants/Norplant</td>
+<td align="right">11</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Prolonged abstinence</td>
+<td align="right">12</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Lactational amenorrhea (LAM)</td>
+<td align="right">13</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Female condom</td>
+<td align="right">14</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Emergency contraception</td>
+<td align="right">16</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Other modern method</td>
+<td align="right">17</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Standard days method (SDM)</td>
+<td align="right">18</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Patch</td>
+<td align="right">19</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Mucus/Billing/Ovulation</td>
+<td align="right">20</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Basal Body Temperature</td>
+<td align="right">21</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Sympothermal</td>
+<td align="right">22</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V313</td>
+<td align="left">Current use by method type</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No method</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Folkloric method</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Traditional method</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Modern method</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V319</td>
+<td align="left">Years since sterilization</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">&lt;2</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">2 to 3</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">4 to 5</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">6 to 7</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">8 to 9</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">10+</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V320</td>
+<td align="left">Age at sterilization</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">&lt;25</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">25 to 29</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">30 to 34</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">35 to 39</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">40 to 44</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">45 to 49</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V362</td>
+<td align="left">Intention to use</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">In next 12 months</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Use later</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Unsure about timing</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Unsure about use</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Does not intend</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Never had sex</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V363</td>
+<td align="left">Preferred future method</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Not using</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Pill</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">IUD</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Injections</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Male condom</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Female sterilization</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Male sterilization</td>
+<td align="right">7</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Calendar or rhythm method/Periodic abstinence</td>
+<td align="right">8</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Withdrawal</td>
+<td align="right">9</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Other traditional method</td>
+<td align="right">10</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Implants/Norplant</td>
+<td align="right">11</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Prolonged abstinence</td>
+<td align="right">12</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Lactational amenorrhea (LAM)</td>
+<td align="right">13</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Female condom</td>
+<td align="right">14</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Emergency contraception</td>
+<td align="right">16</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Other modern method</td>
+<td align="right">17</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Standard days method (SDM)</td>
+<td align="right">18</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Patch</td>
+<td align="right">19</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Mucus/Billing/Ovulation</td>
+<td align="right">20</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Basal Body Temperature</td>
+<td align="right">21</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Sympothermal</td>
+<td align="right">22</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V364</td>
+<td align="left">Contraceptive use and intention</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Using modern method</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Using traditional method</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Non-user - intends to use later</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Does not intend to use</td>
+<td align="right">4</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Never had sex</td>
+<td align="right">5</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V384A</td>
+<td align="left">Heard family planning on radio last few months</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V384B</td>
+<td align="left">Heard family planning on TV last few months</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V384C</td>
+<td align="left">Heard family planning in newspaper/magazine last few
+months</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V384D</td>
+<td align="left">Heard family planning by text messages on mobile
+phone</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V501</td>
+<td align="left">Current marital status</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Never in union</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Married</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Living with partner</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Widowed</td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Divorced</td>
+<td align="right">4</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">No longer living together/separated</td>
+<td align="right">5</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V502</td>
+<td align="left">Currently/formerly/never in union</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Never in union</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Currently in union/living with a man</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Formerly in union/living witn a man</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V525</td>
+<td align="left">Age at first sex</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Not had sex</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">At first union</td>
+<td align="right">96</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Inconsistent</td>
+<td align="right">97</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Don’t know</td>
+<td align="right">98</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">V535</td>
+<td align="left">Ever been married or in union</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Formerly married</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Lived with a man</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V602</td>
+<td align="left">Fertility preference</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Have another</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Undecided</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No more</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Sterilized (respondent or partner)</td>
+<td align="right">4</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Declared infecund</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Never had sex</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V613</td>
+<td align="left">Ideal number of children</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Non-numeric response</td>
+<td align="right">96</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Don’t know</td>
+<td align="right">98</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V632</td>
+<td align="left">Decision maker for using contraception</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Mainly respondent</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Mainly husband, partner</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Joint decision</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Other</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">V632A</td>
+<td align="left">Decision maker for not using contraception</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Mainly respondent</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Mainly husband, partner</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Joint decision</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Other</td>
+<td align="right">6</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">S207C</td>
+<td align="left">Have you ever had a pregnancy that did not end in a
+live birth</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">S207D</td>
+<td align="left">How many pregnancies have you had that did not end in a
+live birth</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">S208</td>
+<td align="left">Total number of all pregnancies</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">S239A</td>
+<td align="left">Age at first menstrual period</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Don’t know</td>
+<td align="right">98</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">NA</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">S815E</td>
+<td align="left">Read information about contraception on the
+internet</td>
+<td align="right">NA</td>
+</tr>
+<tr class="even">
+<td align="left">NA</td>
+<td align="left">No</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">NA</td>
+<td align="left">Yes</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
 <pre class="r"><code># end</code></pre>
 
 
