@@ -1,0 +1,37 @@
+---
+title: "Family Planning and Contraceptive Use"
+output: html_document
+---
+
+
+```{r}
+suppressPackageStartupMessages({
+    library(readxl)
+    library(dplyr)
+    library(knitr)
+})
+
+data <- read.csv("../datasets/dataset.csv")
+variables_catalog <- read_excel("../datasets/Stat Report - variables.xlsx")
+
+
+data <- data |>
+    rename(
+        respondent_id = X,
+        age = V012
+    )
+
+
+str(variables_catalog)
+
+
+
+
+
+
+
+
+
+
+# end
+```
