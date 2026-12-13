@@ -1,6 +1,9 @@
 ---
 title: "Family Planning and Contraceptive Use"
-output: html_document
+output: 
+    html_document:
+        css: style.css
+        self_contained: true
 ---
 
 
@@ -8,13 +11,80 @@ output: html_document
 suppressPackageStartupMessages({
     library(dplyr)
     library(knitr)
+    library(ggplot2)
 })
 
 data <- readRDS("../datasets/renamed_dataset.rds")
 
-as.integer(data$wealth_index)
 
+```
+Here are the column names. They can be used as variables.
+Example: data$respondents_current_age
 
-kable(data)
-# end
+```{r}
+kable(
+	data.frame(
+		Number = seq_along(colnames(data)),
+		Variable = colnames(data)
+	),
+	caption = "Dataset Variables"
+)
+```
+
+Here is the full renamed dataset.csv.
+The full file is too big, so I only show
+10 observations. In reality, we have 2547 obs.
+
+```{r}
+kable(head(data, 10))
+```
+
+Let's go to some data visualizations.
+
+Here's a frequency graph of respondents_current_age.
+
+<details>
+<summary>Show plot_histogram definition</summary>
+```{r}
+plot_histogram <- function(
+        x, title_text, x_axis_text,
+        y_axis_text = "Frequency"
+    ) {
+    x <- na.omit(x)
+    bin_width <- 2 * IQR(x) / length(x)^(1 / 3)
+    bin_width <- bin_width |> round()
+
+    ggplot(data, mapping = aes(x = x)) +
+        geom_histogram(
+            binwidth = bin_width,
+            fill = "steelblue",
+            color = "white"
+        ) +
+        scale_x_continuous(
+            breaks = seq(min(x) - 1, max(x) + 1, by = 5)
+        ) +
+        labs(
+            title = title_text,
+            x = x_axis_text,
+            y = y_axis_text
+        ) +
+        theme_minimal()
+}
+
+```
+</details>
+
+```{r}
+
+plot_histogram(
+    x = data$respondents_current_age,
+    title_text = "Frequency Distribution of Respondents' Age",
+    x_axis_text = "Age"
+)
+
+plot_histogram(
+    x = data$respondents_current_age,
+    title_text = "Frequency Distribution of Respondents' Age",
+    x_axis_text = "Age"
+)
 ```
