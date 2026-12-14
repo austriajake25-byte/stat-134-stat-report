@@ -345,7 +345,8 @@ for (variable in nominal_variables) {
     cat("\n\n#### For ", variable, "\n\n")
 
     print(kable(
-        as.data.frame(table(data[[variable]])),
+        as.data.frame(table(data[[variable]])) |>
+            filter(Freq > 0),
         col.names = c("Category", "Frequency")
         ))
 
