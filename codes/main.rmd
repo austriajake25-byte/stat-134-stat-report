@@ -367,3 +367,390 @@ for (variable in nominal_variables) {
 
 ```{r ref.label="nominal-vars-display", echo=FALSE, results="asis"}
 ```
+
+
+<br>
+
+Now, let's look at pairwise associations between clean interval variables.
+Special codes are removed from each variable before computing correlations.
+Only significant pairs are shown, sorted by r². We use three filters:
+n >= 30 (enough observations), p < 0.05 (statistical significance), and
+r² >= 0.05 (practical significance). The effect size floor is important
+because with a large sample size, even a tiny effect can have a very small
+p-value.
+
+**How to read this:** Each row shows the Pearson correlation coefficient r
+between two interval variables. r takes values from -1 to 1. A positive r
+means that as one variable increases, the other tends to increase too. A
+negative r means the opposite. The closer |r| is to 1, the stronger the
+linear relationship. r² (r-squared) is the coefficient of determination.
+It tells you what proportion of the variance in one variable can be
+explained by its linear relationship with the other variable. For example,
+r² = 0.25 means that 25% of the variance in one variable is explained by
+the other. The p-value is from a t-test of H0: rho = 0, meaning no linear
+relationship in the population. A small p-value means we reject H0 and
+conclude that a linear relationship exists. The scatterplots show all the
+data points with a fitted linear regression line. If r² is high, the points
+will be close to the line. If r² is low, the points will be widely
+scattered.
+
+<details>
+<summary>Show interval correlation code</summary>
+```{r interval-corr-display, eval=FALSE}
+clean_interval_vars <- names(labels_dict)
+
+# Significance thresholds
+# - min_n : enough observations for the correlation to be meaningful
+# - alpha : statistical significance
+# - min_r2: practical significance (guards against huge n
+#   flagging trivial effects)
+min_n  <- 30
+alpha  <- 0.05
+min_r2 <- 0.05
+
+pair_combinations <- combn(clean_interval_vars, 2, simplify = FALSE)
+
+interval_results <- data.frame()
+interval_plots   <- list()
+
+for (pair in pair_combinations) {
+    var1 <- pair[1]
+    var2 <- pair[2]
+
+    if (!var1 %in% names(data) || !var2 %in% names(data)) next
+
+    special1 <- variables_with_spec |>
+        filter(variable == .env$var1) |>
+        pull(special_code)
+    special2 <- variables_with_spec |>
+        filter(variable == .env$var2) |>
+        pull(special_code)
+
+    df <- data.frame(x = data[[var1]], y = data[[var2]])
+    df <- df[!(df$x %in% special1) & !(df$y %in% special2), ]
+    df <- df[complete.cases(df), ]
+    df <- df[is.finite(df$x) & is.finite(df$y), ]
+
+    n <- nrow(df)
+    if (n < min_n) next
+    if (sd(df$x) == 0 || sd(df$y) == 0) next
+
+    cor_result <- cor.test(df$x, df$y, method = "pearson")
+    r  <- unname(cor_result$estimate)
+    r2 <- r^2
+    p  <- cor_result$p.value
+
+    if (is.na(r) || is.na(p) || is.na(r2)) next
+    if (p >= alpha || r2 < min_r2) next
+
+    interval_results <- rbind(
+        interval_results,
+        data.frame(
+            var1 = var1, var2 = var2,
+            r    = round(r, 4),
+            r2   = round(r2, 4),
+            p    = format.pval(p, digits = 4),
+            n    = n,
+            stringsAsFactors = FALSE
+        )
+    )
+
+    label1 <- if (var1 %in% names(labels_dict)) {
+        labels_dict[[var1]][1]
+    } else {
+        var1
+    }
+    label2 <- if (var2 %in% names(labels_dict)) {
+        labels_dict[[var2]][1]
+    } else {
+        var2
+    }
+
+    interval_plots[[paste(var1, var2, sep = "__")]] <-
+        ggplot(df, aes(x = x, y = y)) +
+            geom_point(alpha = 0.5, color = "steelblue") +
+            geom_smooth(
+                method = "lm", se = FALSE, color = "red",
+                formula = y ~ x
+            ) +
+            labs(title = paste(label1, "vs", label2),
+                 x = label1, y = label2) +
+            theme_minimal() +
+            theme(plot.title = element_text(hjust = 0.5))
+}
+
+if (nrow(interval_results) == 0) {
+    cat("No significant interval variable pairs found.\n")
+} else {
+    interval_results <- interval_results[order(-interval_results$r2), ]
+    print(kable(interval_results,
+                col.names = c("Variable 1", "Variable 2",
+                              "r", "r²", "p-value", "n"),
+                caption = "Significant Interval Variable Pairs (sorted by r²)"))
+}
+```
+</details>
+
+```{r ref.label="interval-corr-display", echo=FALSE, results="asis"}
+```
+
+Click any pair below to see its scatterplot:
+
+```{r interval-plots, echo=FALSE, results="asis"}
+for (i in seq_along(interval_plots)) {
+    nm <- names(interval_plots)[i]
+    pretty <- gsub("__", " vs ", nm)
+    cat("\n\n<details>\n<summary>", pretty, "</summary>\n\n")
+    print(interval_plots[[i]])
+    cat("\n</details>\n")
+}
+```
+
+<br>
+
+Now, let's look at pairwise associations between nominal variables.
+Effect size is Cramér's V (V² is analogous to r²); p-value from chi-square
+(simulated when expected counts < 5). Only significant pairs are shown,
+sorted by V². Same filters as before: n >= 30, p < 0.05, V² >= 0.05.
+
+**How to read this:** Cramér's V measures the strength of association
+between two categorical variables. It ranges from 0 to 1. V = 0 means the
+two variables are independent. V = 1 means one variable completely
+determines the other. V² is analogous to r²: it represents the proportion
+of variation in one variable explained by the other. The p-value comes from
+a chi-square test of independence, which tests H0: the two variables are
+independent. If any expected cell count is less than 5, we use a simulated
+p-value (10,000 replicates) so the test remains valid for sparse
+contingency tables. In the bubble plots, each bubble represents a
+combination of categories (one from each variable). The size of the bubble
+is the number of observations in that cell. Large bubbles in some cells and
+small bubbles in others suggest an association. If all bubbles are roughly
+the same size, the variables are likely independent.
+
+<details>
+<summary>Show nominal association code</summary>
+```{r nominal-assoc-display, eval=FALSE}
+min_n  <- 30
+alpha  <- 0.05
+min_v2 <- 0.05
+
+pair_combinations_nominal <- combn(nominal_variables, 2, simplify = FALSE)
+
+nominal_results <- data.frame()
+nominal_plots   <- list()
+
+for (pair in pair_combinations_nominal) {
+    var1 <- pair[1]
+    var2 <- pair[2]
+
+    df <- data.frame(x = data[[var1]], y = data[[var2]])
+    df <- df[complete.cases(df), ]
+
+    n <- nrow(df)
+    if (n < min_n) next
+
+    tab <- table(df$x, df$y)
+    if (nrow(tab) < 2 || ncol(tab) < 2) next
+
+    chi_result <- suppressWarnings(chisq.test(tab))
+
+    if (any(chi_result$expected < 5)) {
+        chi_result <- suppressWarnings(
+            chisq.test(tab, simulate.p.value = TRUE, B = 10000)
+        )
+    }
+
+    p <- chi_result$p.value
+    if (is.na(p)) next
+
+    v  <- sqrt(unname(chi_result$statistic) /
+                   (n * (min(nrow(tab), ncol(tab)) - 1)))
+    v2 <- v^2
+
+    if (is.na(v2) || p >= alpha || v2 < min_v2) next
+
+    nominal_results <- rbind(
+        nominal_results,
+        data.frame(
+            var1 = var1, var2 = var2,
+            v    = round(v, 4),
+            v2   = round(v2, 4),
+            p    = format.pval(p, digits = 4),
+            n    = n,
+            stringsAsFactors = FALSE
+        )
+    )
+
+    label1 <- str_to_title(str_replace_all(var1, "_", " "))
+    label2 <- str_to_title(str_replace_all(var2, "_", " "))
+
+    nominal_plots[[paste(var1, var2, sep = "__")]] <-
+        ggplot(df, aes(x = x, y = y)) +
+            geom_count(color = "steelblue") +
+            scale_size_area(max_size = 10) +
+            labs(title = paste(label1, "vs", label2),
+                 x = label1, y = label2) +
+            theme_minimal() +
+            theme(
+                plot.title = element_text(hjust = 0.5),
+                axis.text.x = element_text(angle = 45, hjust = 1)
+            )
+}
+
+if (nrow(nominal_results) == 0) {
+    cat("No significant nominal variable pairs found.\n")
+} else {
+    nominal_results <- nominal_results[order(-nominal_results$v2), ]
+    print(kable(nominal_results,
+                col.names = c("Variable 1", "Variable 2",
+                              "Cramér's V", "V²", "p-value", "n"),
+                caption = "Significant Nominal Variable Pairs (sorted by V²)"))
+}
+```
+</details>
+
+```{r ref.label="nominal-assoc-display", echo=FALSE, results="asis"}
+```
+
+Click any pair below to see its bubble plot:
+
+```{r nominal-plots, echo=FALSE, results="asis"}
+for (i in seq_along(nominal_plots)) {
+    nm <- names(nominal_plots)[i]
+    pretty <- gsub("__", " vs ", nm)
+    cat("\n\n<details>\n<summary>", pretty, "</summary>\n\n")
+    print(nominal_plots[[i]])
+    cat("\n</details>\n")
+}
+```
+
+<br>
+
+Now, let's look at the relationship between interval and nominal variables.
+For each pair, a one-way ANOVA tests whether the mean of the interval
+variable differs across the categories of the nominal variable. Effect size
+is η² (eta-squared): the fraction of variance in the interval variable
+explained by the nominal grouping, analogous to r². Special codes are
+removed from the interval variable before testing. Only significant pairs
+are shown, sorted by η². Same filters: n >= 30, p < 0.05, η² >= 0.05.
+
+**How to read this:** Each row shows η² (eta-squared) and the p-value from
+a one-way ANOVA. η² measures the proportion of variance in the numeric
+variable that is explained by the categorical variable. It is computed as
+the between-group sum of squares divided by the total sum of squares. For
+example, η² = 0.20 means that 20% of the variance in the numeric variable
+is due to differences between the category means. This is a substantial,
+practically meaningful split. The ANOVA tests H0: all category means are
+equal. A small p-value means we reject H0 and conclude that at least one
+category mean is different from the others. The boxplots show the
+distribution of the numeric variable within each category. If the boxes are
+at different levels (different medians), that is what the ANOVA is
+detecting.
+
+<details>
+<summary>Show interval-vs-nominal code</summary>
+```{r interval-nominal-display, eval=FALSE}
+min_n    <- 30
+alpha    <- 0.05
+min_eta2 <- 0.05
+
+mixed_pairs <- expand.grid(
+    interval = clean_interval_vars,
+    nominal  = nominal_variables,
+    stringsAsFactors = FALSE
+)
+
+mixed_results <- data.frame()
+mixed_plots   <- list()
+
+for (i in seq_len(nrow(mixed_pairs))) {
+    var_int <- mixed_pairs$interval[i]
+    var_nom <- mixed_pairs$nominal[i]
+
+    if (!var_int %in% names(data)) next
+    if (!var_nom %in% names(data)) next
+
+    special <- variables_with_spec |>
+        filter(variable == .env$var_int) |>
+        pull(special_code)
+
+    df <- data.frame(y = data[[var_int]], g = data[[var_nom]])
+    df <- df[!(df$y %in% special), ]
+    df <- df[complete.cases(df), ]
+    df <- df[is.finite(df$y), ]
+
+    n <- nrow(df)
+    if (n < min_n) next
+    if (length(unique(df$g)) < 2) next
+
+    fit <- aov(y ~ g, data = df)
+    tab <- summary(fit)[[1]]
+
+    ss_between <- tab[["Sum Sq"]][1]
+    ss_total   <- sum(tab[["Sum Sq"]])
+    if (ss_total == 0) next
+
+    eta2 <- ss_between / ss_total
+    p    <- tab[["Pr(>F)"]][1]
+
+    if (is.na(p) || is.na(eta2)) next
+    if (p >= alpha || eta2 < min_eta2) next
+
+    mixed_results <- rbind(
+        mixed_results,
+        data.frame(
+            interval = var_int,
+            nominal  = var_nom,
+            eta2     = round(eta2, 4),
+            p        = format.pval(p, digits = 4),
+            n        = n,
+            stringsAsFactors = FALSE
+        )
+    )
+
+    label_int <- if (var_int %in% names(labels_dict)) {
+        labels_dict[[var_int]][1]
+    } else {
+        var_int
+    }
+    label_nom <- str_to_title(str_replace_all(var_nom, "_", " "))
+
+    mixed_plots[[paste(var_int, var_nom, sep = "__")]] <-
+        ggplot(df, aes(x = g, y = y)) +
+            geom_boxplot(fill = "lightblue", color = "steelblue") +
+            labs(title = paste(label_int, "by", label_nom),
+                 x = label_nom, y = label_int) +
+            theme_minimal() +
+            theme(
+                plot.title = element_text(hjust = 0.5),
+                axis.text.x = element_text(angle = 45, hjust = 1)
+            )
+}
+
+if (nrow(mixed_results) == 0) {
+    cat("No significant interval-nominal pairs found.\n")
+} else {
+    mixed_results <- mixed_results[order(-mixed_results$eta2), ]
+    print(kable(mixed_results,
+                col.names = c("Interval", "Nominal",
+                              "η²", "p-value", "n"),
+                caption = "Significant Interval-Nominal Pairs (sorted by η²)"))
+}
+```
+</details>
+
+```{r ref.label="interval-nominal-display", echo=FALSE, results="asis"}
+```
+
+Click any pair below to see its boxplot:
+
+```{r mixed-plots, echo=FALSE, results="asis"}
+for (i in seq_along(mixed_plots)) {
+    nm <- names(mixed_plots)[i]
+    parts <- strsplit(nm, "__")[[1]]
+    pretty <- paste(parts[1], "by", parts[2])
+    cat("\n\n<details>\n<summary>", pretty, "</summary>\n\n")
+    print(mixed_plots[[i]])
+    cat("\n</details>\n")
+}
+```
