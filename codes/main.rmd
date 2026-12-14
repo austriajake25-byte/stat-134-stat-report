@@ -336,14 +336,22 @@ plot_bar <- function(
 ```
 </details>
 
-```{r}
+```{r, results="asis"}
 for (variable in nominal_variables) {
-    print(c("For ", str(variable)))
+    variable_name <- str_to_title(str_replace_all(variable, "_", " "))
+
+    cat("\n\n#### For ", variable, "\n\n")
+
+    print(kable(
+        as.data.frame(table(data[[variable]])),
+        col.names = c("Category", "Frequency")
+        ))
+
     print(
         plot_bar(
             x = data[[variable]],
-            title_text = paste("Distribution of", str_to_title(str_replace_all(variable, "_", " "))),
-            x_axis_text = str_to_title(str_replace_all(variable, "_", " "))
+            title_text = paste("Distribution of", variable_name),
+            x_axis_text = variable_name
         )
     )
 }

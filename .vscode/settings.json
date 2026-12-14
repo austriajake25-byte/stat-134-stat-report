@@ -11,5 +11,7 @@
             }
         ]
     },
-    "workbench.browser.autoReloadOnFileChange": true
+    "workbench.browser.autoReloadOnFileChange": true,
+    "html.validate.styles": false
+
 }
