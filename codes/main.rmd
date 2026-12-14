@@ -774,10 +774,7 @@ zero variance, or fewer than two categories). The diagonal is left grey
 because a variable's association with itself is not informative.
 
 The palette runs from yellow (weak) through orange (moderate) to red
-(strong), so strong associations stand out immediately. Variables are
-ordered with all interval variables first (alphabetical) and all nominal
-variables after (alphabetical), which makes the interval-interval block,
-nominal-nominal block, and the mixed quadrants easy to spot.
+(strong), so strong associations stand out immediately. 
 
 <details>
 <summary>Show association heatmap code</summary>
@@ -952,5 +949,443 @@ print(kable(
     col.names = c("Variable 1", "Variable 2", "Variance Explained"),
     caption = "Variable Pairs Worth Studying"
 ))
+```
+</details>
+
+
+
+
+
+# Study Objective Specific Stuff
+
+The four sections below are:
+
+1. **Objective 1** - Socio-demographic profile of respondents
+2. **Objective 2** - Prevalence of modern contraceptive method use
+3. **Objective 3** - Women's perspectives and experiences on family planning and contraception
+4. **Objective 4** - Comparison of family planning and contraceptive use across socio-demographic characteristics
+
+<details>
+<summary>Setup: objective-specific helper functions</summary>
+```{r objective-helpers}
+freq_table <- function(x) {
+    x <- as.factor(x)
+    tab <- table(x, useNA = "ifany")
+    df <- data.frame(
+        Category = names(tab),
+        Frequency = as.integer(tab),
+        Percent = round(100 * as.integer(tab) / sum(as.integer(tab)), 2),
+        stringsAsFactors = FALSE
+    )
+    df <- df[order(-df$Frequency), ]
+    df$Cumulative_Percent <- round(cumsum(df$Percent), 2)
+    df
+}
+
+wilson_ci <- function(x, n, conf.level = 0.95) {
+    if (is.na(n) || n == 0) return(c(Estimate = NA_real_, Lower = NA_real_, Upper = NA_real_))
+    p <- x / n
+    z <- qnorm(1 - (1 - conf.level) / 2)
+    denom <- 1 + z^2 / n
+    center <- (p + z^2 / (2 * n)) / denom
+    half <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / denom
+    c(Estimate = p, Lower = center - half, Upper = center + half)
+}
+
+prop_ci_table <- function(x) {
+    x <- as.factor(x)
+    tab <- table(x)
+    n <- sum(tab)
+    out <- do.call(rbind, lapply(names(tab), function(cat) {
+        k <- as.integer(tab[cat])
+        ci <- wilson_ci(k, n)
+        data.frame(
+            Category = cat,
+            n = k,
+            Percent = round(100 * ci["Estimate"], 2),
+            CI_Lower = round(100 * ci["Lower"], 2),
+            CI_Upper = round(100 * ci["Upper"], 2),
+            stringsAsFactors = FALSE
+        )
+    }))
+    out[order(-out$n), ]
+}
+
+crosstab_assoc <- function(x, y) {
+    df <- data.frame(x = x, y = y)
+    df <- df[complete.cases(df), ]
+    if (nrow(df) < 30) return(NULL)
+    tab <- table(df$x, df$y)
+    if (nrow(tab) < 2 || ncol(tab) < 2) return(NULL)
+    n <- sum(tab)
+    chi <- suppressWarnings(chisq.test(tab))
+    if (any(chi$expected < 5)) {
+        chi <- suppressWarnings(chisq.test(tab, simulate.p.value = TRUE, B = 10000))
+    }
+    v <- sqrt(unname(chi$statistic) / (n * (min(nrow(tab), ncol(tab)) - 1)))
+    list(table = tab, chi = chi, cramers_v = v, v2 = v^2, n = n)
+}
+
+numeric_summary <- function(x, var_label = "") {
+    x <- x[is.finite(x)]
+    if (length(x) == 0) return(NULL)
+    data.frame(
+        Variable = var_label,
+        n = length(x),
+        Mean = round(mean(x), 2),
+        SD = round(sd(x), 2),
+        Median = round(median(x), 2),
+        Q1 = round(unname(quantile(x, 0.25)), 2),
+        Q3 = round(unname(quantile(x, 0.75)), 2),
+        Min = round(min(x), 2),
+        Max = round(max(x), 2),
+        stringsAsFactors = FALSE
+    )
+}
+
+# Local copy used for comparisons so global `data` is not modified
+data_cmp <- data
+data_cmp$age_group <- cut(
+    data_cmp$respondents_current_age,
+    breaks = c(14, 24, 34, 44, 49),
+    labels = c("15-24", "25-34", "35-44", "45-49")
+)
+```
+</details>
+
+---
+
+## Objective 1: Socio-demographic profile of the respondents
+
+The goal is to characterize the sample before any comparison. 
+So we have central tendency and spread of age; 
+frequency distributions of marital/union status,
+education, wealth, religion, ethnicity and 
+place of residence; and a small set of 
+cross-checks (e.g., education by wealth) 
+that verify the profile is internally consistent.
+
+```{r objective1-age, echo=FALSE, results="asis"}
+cat("\n### Age\n\n")
+print(kable(
+    numeric_summary(data$respondents_current_age, "Respondents' Age"),
+    caption = "Respondents' current age summary"
+))
+print(plot_histogram(
+    x        = data$respondents_current_age,
+    title_text = "Distribution of respondents' current age",
+    x_axis_text = "Age (years)"
+))
+```
+
+```{r objective1-categorical, echo=FALSE, results="asis"}
+socio_dem_vars <- c(
+    "current_marital_status",
+    "currently_or_formerly_or_never_in_union",
+    "ever_been_married_or_in_union",
+    "educational_attainment",
+    "highest_educational_level",
+    "number_of_years_completed_at_level_v106",
+    "wealth_index",
+    "religion",
+    "ethnicity",
+    "type_of_place_of_residence"
+)
+
+for (v in socio_dem_vars) {
+    if (!v %in% names(data)) next
+    cat("\n\n#### ", v, "\n\n")
+    print(kable(
+        freq_table(data[[v]]),
+        caption = paste("Distribution of", v)
+    ))
+    print(plot_bar(
+        x = data[[v]],
+        title_text = paste("Distribution of", v),
+        x_axis_text = str_to_title(str_replace_all(v, "_", " "))
+    ))
+}
+```
+
+<details>
+<summary>Cross-check: education profile by wealth quintile</summary>
+```{r objective1-education-wealth, echo=FALSE, results="asis"}
+if ("wealth_index" %in% names(data) &&
+    "educational_attainment" %in% names(data)) {
+
+    tab <- table(data$wealth_index, data$educational_attainment)
+    cat("\n\n#### Education by wealth (counts)\n\n")
+    print(kable(tab, caption = "Education by wealth quintile (counts)"))
+    cat("\n\n#### Education by wealth (row %)\n\n")
+    print(kable(
+        round(100 * prop.table(tab, 1), 1),
+        caption = "Education by wealth quintile (row %)"
+    ))
+}
+```
+</details>
+
+---
+
+## Objective 2: Prevalence of modern contraceptive methods' usage
+Things we look for
+1. The distribution of the **current contraceptive method**.
+2. The distribution of **current use by method type**.
+3. The DHS-standard **contraceptive use and intention** classification.
+4. **Ever-use** of any method (`ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant`).
+5. 95% Wilson CIs for the main prevalence estimates.
+
+> **Note on "modern" classification.** 
+DHS/WHO classifies female sterilization, 
+male sterilization, IUD, implants, injectables,
+pills, male condoms, female condoms, emergency contraception, 
+lactational amenorrhea method (LAM), 
+and standard-days / fertility-awareness methods (when correctly used) as 
+**modern**. Withdrawal, rhythm (calendar), 
+and folk methods are **traditional**. 
+
+```{r objective2-prevalence, echo=FALSE, results="asis"}
+# raw distributions
+method_vars <- c(
+    "current_contraceptive_method",
+    "current_use_by_method_type",
+    "contraceptive_use_and_intention",
+    "ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant"
+)
+
+for (v in method_vars) {
+    if (!v %in% names(data)) next
+    cat("\n\n### ", v, "\n\n")
+    print(kable(freq_table(data[[v]]), caption = paste("Distribution of", v)))
+
+    # Wilson CIs for the same variable (category-level prevalence)
+    cat("\n\n#### Category-level 95% Wilson CIs for ", v, "\n\n")
+    print(kable(
+        prop_ci_table(data[[v]]),
+        caption = paste("Prevalence with 95% Wilson CI:", v)
+    ))
+}
+```
+
+<details>
+<summary>Bar charts for the method variables</summary>
+```{r objective2-plots, echo=FALSE, results="asis"}
+for (v in method_vars) {
+    if (!v %in% names(data)) next
+    cat("\n\n#### ", v, "\n\n")
+    print(plot_bar(
+        x = data[[v]],
+        title_text = paste("Distribution of", v),
+        x_axis_text = str_to_title(str_replace_all(v, "_", " "))
+    ))
+}
+# the freak is going on with <details>
+```
+</details>
+
+
+---
+
+## Objective 3: Women's perspectives and experiences regarding family planning and contraception
+
+The objective is about perspectives and experiences, 
+so the relevant variables are: 
+fertility preference, ideal number of children, 
+intention to use, preferred future method, 
+decision-maker for using/not using contraception, 
+knowledge of the ovulatory cycle, 
+and exposure to family-planning information 
+through different media channels. 
+
+<details>
+<summary>Fertility preference and ideal number of children</summary>
+```{r objective3-fertility, echo=FALSE, results="asis"}
+if ("fertility_preference" %in% names(data)) {
+    cat("\n\n### fertility_preference\n\n")
+    if (is.numeric(data$fertility_preference)) {
+        print(kable(
+            numeric_summary(data$fertility_preference, "fertility_preference"),
+            caption = "fertility_preference summary"
+        ))
+        print(plot_histogram(
+            x = data$fertility_preference,
+            title_text = "Distribution of fertility preference",
+            x_axis_text = "Fertility preference"
+        ))
+    } else {
+        print(kable(freq_table(data$fertility_preference)))
+        print(plot_bar(
+            data$fertility_preference,
+            "Distribution of fertility preference",
+            "Fertility preference"
+        ))
+    }
+}
+
+if ("ideal_number_of_children" %in% names(data)) {
+    cat("\n\n### ideal_number_of_children\n\n")
+    print(kable(
+        numeric_summary(data$ideal_number_of_children, "ideal_number_of_children"),
+        caption = "ideal_number_of_children summary"
+    ))
+    print(plot_histogram(
+        x = data$ideal_number_of_children,
+        title_text = "Distribution of ideal number of children",
+        x_axis_text = "Ideal number of children"
+    ))
+}
+```
+</details>
+
+<details>
+<summary>Intention to use and preferred future method</summary>
+```{r objective3-intention, echo=FALSE, results="asis"}
+intent_vars <- c("intention_to_use", "preferred_future_method")
+for (v in intent_vars) {
+    if (!v %in% names(data)) next
+    cat("\n\n### ", v, "\n\n")
+    print(kable(freq_table(data[[v]]), caption = paste("Distribution of", v)))
+    print(plot_bar(
+        data[[v]],
+        paste("Distribution of", v),
+        str_to_title(str_replace_all(v, "_", " "))
+    ))
+}
+```
+</details>
+
+<details>
+<summary>Decision-maker, knowledge, and media exposure variables</summary>
+```{r objective3-experience, echo=FALSE, results="asis"}
+experience_vars <- c(
+    "decision_maker_for_using_contraception",
+    "decision_maker_for_not_using_contraception",
+    "knowledge_of_ovulatory_cycle",
+    "knowledge_of_any_contraceptive_method",
+    "can_women_get_pregnant_after_birth_and_before_period",
+    "heard_family_planning_on_radio_last_few_months",
+    "heard_family_planning_on_tv_last_few_months",
+    "heard_family_planning_in_newspaper_or_magazine_last_few_months",
+    "heard_family_planning_by_text_messages_on_mobile_phone",
+    "read_information_about_contraception_on_the_internet"
+)
+
+for (v in experience_vars) {
+    if (!v %in% names(data)) next
+    cat("\n\n### ", v, "\n\n")
+    print(kable(freq_table(data[[v]]), caption = paste("Distribution of", v)))
+    print(plot_bar(
+        data[[v]],
+        paste("Distribution of", v),
+        str_to_title(str_replace_all(v, "_", " "))
+    ))
+}
+```
+</details>
+These are perspective / experience proxies, not measures of actual use.
+
+The association output shows that perspectives 
+are only weakly associated with 
+socio-demographics in this dataset 
+(for example, fertility_preference 
+vs respondents_current_age r ≈ 0.41, 
+ideal_number_of_children vs fertility history r ≈ 0.13, 
+intention_to_use vs age r ≈ 0.22, 
+decision-maker and media variables 
+mostly near zero). That is in itself a finding: 
+perspectives are relatively independent 
+of the demographic profile.
+---
+
+## Objective 4: Compare family planning and contraceptive method use across socio-demographic characteristics
+
+This is the comparative objective. 
+We **stratify** contraceptive outcomes 
+by the socio-demographic variables 
+identified in Objective 1, 
+and we test for differences. 
+Because both sides of each comparison 
+are categorical, the correct tests are 
+**chi-square tests of independence** 
+with **Cramér's V** as the effect size 
+(V² is directly comparable to r² and η² 
+from the earlier sections). 
+We also display a few of the strongest 
+cross-tabs with row percentages so 
+the pattern is visible.
+
+```{r objective4-comparison, echo=FALSE, results="asis"}
+socio_dems <- c(
+    "current_marital_status",
+    "ever_been_married_or_in_union",
+    "educational_attainment",
+    "highest_educational_level",
+    "wealth_index",
+    "religion",
+    "ethnicity",
+    "type_of_place_of_residence",
+    "age_group"
+)
+
+use_vars <- c(
+    "current_use_by_method_type",
+    "current_contraceptive_method",
+    "ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant",
+    "contraceptive_use_and_intention",
+    "intention_to_use"
+)
+
+comparison_results <- data.frame()
+for (sd in socio_dems) {
+    if (!sd %in% names(data_cmp)) next
+    for (uv in use_vars) {
+        if (!uv %in% names(data_cmp)) next
+        res <- crosstab_assoc(data_cmp[[sd]], data_cmp[[uv]])
+        if (is.null(res)) next
+        comparison_results <- rbind(comparison_results, data.frame(
+            Socio_demographic     = sd,
+            Contraceptive_outcome = uv,
+            n                     = res$n,
+            Cramers_V             = round(res$cramers_v, 3),
+            V2                    = round(res$v2, 3),
+            p_value               = format.pval(res$chi$p.value, digits = 4),
+            stringsAsFactors = FALSE
+        ))
+    }
+}
+
+if (nrow(comparison_results) == 0) {
+    cat("No comparable socio-demographic / contraceptive pairs found.\n")
+} else {
+    comparison_results <- comparison_results[order(-comparison_results$V2), ]
+    print(kable(
+        comparison_results,
+        caption = "Contraceptive use by socio-demographic characteristics (chi-square + Cramér's V, sorted by V²)"
+    ))
+}
+```
+
+<details>
+<summary>Top 5 strongest cross-tabs (counts and row %)</summary>
+```{r objective4-top-crosstabs, echo=FALSE, results="asis"}
+if (nrow(comparison_results) > 0) {
+    top_pairs <- head(comparison_results, 5)
+    for (i in seq_len(nrow(top_pairs))) {
+        sd <- top_pairs$Socio_demographic[i]
+        uv <- top_pairs$Contraceptive_outcome[i]
+        res <- crosstab_assoc(data_cmp[[sd]], data_cmp[[uv]])
+        if (is.null(res)) next
+
+        cat("\n\n### ", sd, " x ", uv,
+            "  (Cramér's V = ", round(res$cramers_v, 3),
+            ", V² = ", round(res$v2, 3),
+            ", p ", top_pairs$p_value[i], ")\n\n", sep = "")
+
+        print(kable(res$table,
+                    caption = paste("Counts:", sd, "x", uv)))
+        print(kable(round(100 * prop.table(res$table, 1), 1),
+                    caption = paste("Row %:", sd, "x", uv)))
+    }
+}
 ```
 </details>
