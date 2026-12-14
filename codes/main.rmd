@@ -754,3 +754,176 @@ for (i in seq_along(mixed_plots)) {
     cat("\n</details>\n")
 }
 ```
+
+
+<br>
+
+Now let's bring everything together into a single **association heatmap**.
+
+For every pair of variables we report the appropriate *proportion of variance
+explained* analog:
+
+- **Interval - Interval:** Pearson **r²** (coefficient of determination)
+- **Nominal - Nominal:** **Cramér's V²**
+- **Interval - Nominal:** **η²** (eta-squared) from a one-way ANOVA
+
+All three live on the same 0-1 scale and can be read the same way: `0` means
+no association, `1` means one variable perfectly explains the other. Cells
+are grey when the pair could not be computed (e.g. too few observations,
+zero variance, or fewer than two categories). The diagonal is left grey
+because a variable's association with itself is not informative.
+
+The palette runs from yellow (weak) through orange (moderate) to red
+(strong), so strong associations stand out immediately. Variables are
+ordered with all interval variables first (alphabetical) and all nominal
+variables after (alphabetical), which makes the interval-interval block,
+nominal-nominal block, and the mixed quadrants easy to spot.
+
+<details>
+<summary>Show association heatmap code</summary>
+```{r assoc-heatmap-compute, eval=TRUE}
+excluded_vars <- c("x", "caseid", "V511")
+
+all_interval <- setdiff(interval_variables, excluded_vars)
+all_nominal  <- setdiff(nominal_variables, excluded_vars)
+
+ordered_vars <- c(sort(all_interval), sort(all_nominal))
+
+compute_assoc <- function(var1, var2) {
+    is_int1 <- var1 %in% all_interval
+    is_int2 <- var2 %in% all_interval
+
+    if (is_int1 && is_int2) {
+        # Interval x Interval -> r^2
+        s1 <- variables_with_spec$special_code[
+            variables_with_spec$variable == var1
+        ]
+        s2 <- variables_with_spec$special_code[
+            variables_with_spec$variable == var2
+        ]
+
+        df <- data.frame(x = data[[var1]], y = data[[var2]])
+        df <- df[!(df$x %in% s1) & !(df$y %in% s2), , drop = FALSE]
+        df <- df[complete.cases(df), , drop = FALSE]
+        df <- df[is.finite(df$x) & is.finite(df$y), , drop = FALSE]
+
+        result <- NA_real_
+        if (nrow(df) >= 30 && sd(df$x) > 0 && sd(df$y) > 0) {
+            r <- suppressWarnings(cor(df$x, df$y))
+            if (!is.na(r)) result <- r^2
+        }
+        result
+    } else if (!is_int1 && !is_int2) {
+        # Nominal x Nominal -> Cramer's V^2
+        df <- data.frame(x = data[[var1]], y = data[[var2]])
+        df <- df[complete.cases(df), , drop = FALSE]
+
+        result <- NA_real_
+        if (nrow(df) >= 30) {
+            tab <- table(df$x, df$y)
+            if (nrow(tab) >= 2 && ncol(tab) >= 2) {
+                chi <- suppressWarnings(chisq.test(tab))
+                if (any(chi$expected < 5)) {
+                    chi <- suppressWarnings(
+                        chisq.test(tab, simulate.p.value = TRUE, B = 10000)
+                    )
+                }
+                v <- sqrt(unname(chi$statistic) /
+                              (nrow(df) *
+                               (min(nrow(tab), ncol(tab)) - 1)))
+                if (!is.na(v)) result <- v^2
+            }
+        }
+        result
+    } else {
+        # Interval x Nominal -> eta^2
+        var_int <- if (is_int1) var1 else var2
+        var_nom <- if (is_int1) var2 else var1
+
+        s <- variables_with_spec$special_code[
+            variables_with_spec$variable == var_int
+        ]
+
+        df <- data.frame(y = data[[var_int]], g = data[[var_nom]])
+        df <- df[!(df$y %in% s), , drop = FALSE]
+        df <- df[complete.cases(df), , drop = FALSE]
+        df <- df[is.finite(df$y), , drop = FALSE]
+
+        result <- NA_real_
+        if (nrow(df) >= 30 && length(unique(df$g)) >= 2) {
+            fit <- aov(y ~ g, data = df)
+            tab <- summary(fit)[[1]]
+            ss_between <- tab[["Sum Sq"]][1]
+            ss_total   <- sum(tab[["Sum Sq"]])
+            if (ss_total != 0) result <- ss_between / ss_total
+        }
+        result
+    }
+}
+
+n_vars <- length(ordered_vars)
+assoc_mat <- matrix(
+    NA_real_,
+    nrow = n_vars, ncol = n_vars,
+    dimnames = list(ordered_vars, ordered_vars)
+)
+
+for (i in seq_len(n_vars - 1)) {
+    for (j in (i + 1):n_vars) {
+        val <- compute_assoc(ordered_vars[i], ordered_vars[j])
+        assoc_mat[i, j] <- val
+        assoc_mat[j, i] <- val
+    }
+}
+
+assoc_df <- as.data.frame(as.table(assoc_mat))
+names(assoc_df) <- c("Var1", "Var2", "value")
+assoc_df$Var1 <- factor(assoc_df$Var1, levels = ordered_vars)
+assoc_df$Var2 <- factor(assoc_df$Var2, levels = ordered_vars)
+```
+</details>
+
+```{r assoc-heatmap-plot, echo=FALSE, fig.width=14, fig.height=14}
+ggplot(assoc_df, aes(x = Var1, y = Var2, fill = value)) +
+    geom_tile(color = "white", linewidth = 0.3) +
+    scale_fill_gradientn(
+        colors = c(
+            "#FFFFCC", "#FFEDA0", "#FED976", "#FEB24C",
+            "#FD8D3C", "#FC4E2A", "#E31A1C", "#BD0026"
+        ),
+        limits = c(0, 1),
+        na.value = "grey90",
+        name = "Variance\nExplained"
+    ) +
+    labs(
+        title = "Association Heatmap: Proportion of Variance Explained",
+        subtitle = paste(
+            "r\u00b2 for interval-interval |",
+            "V\u00b2 for nominal-nominal |",
+            "\u03b7\u00b2 for interval-nominal"
+        ),
+        x = NULL, y = NULL
+    ) +
+    theme_minimal() +
+    theme(
+        axis.text.x = element_text(angle = 45, hjust = 1, size = 7),
+        axis.text.y = element_text(size = 7),
+        plot.title = element_text(hjust = 0.5, size = 13),
+        plot.subtitle = element_text(hjust = 0.5, size = 9),
+        panel.grid = element_blank()
+    ) +
+    coord_fixed()
+```
+
+<details>
+<summary>Show numeric version of the matrix</summary>
+```{r assoc-heatmap-table, echo=FALSE, results="asis"}
+assoc_table <- assoc_df
+assoc_table$value <- round(assoc_table$value, 3)
+print(kable(
+    assoc_table,
+    col.names = c("Variable 1", "Variable 2", "Variance Explained"),
+    caption = "Proportion of Variance Explained (r\u00b2 / V\u00b2 / \u03b7\u00b2) for All Pairs"
+))
+```
+</details>
