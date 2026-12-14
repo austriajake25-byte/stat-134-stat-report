@@ -183,9 +183,12 @@ plot_histogram <- function(
     bin_width <- 2 * IQR(x) / length(x)^(1 / 3)
     bin_width <- max(1, round(bin_width))
 
+    max_labels <- 15
+
 
     min_x <- min(x)
     max_x <- max(x)
+    range_x <- max_x - min_x
     first_boundary <- if (bin_width %% 2 == 0) {
         floor(min_x)
     } else {
@@ -203,7 +206,7 @@ plot_histogram <- function(
             breaks = seq(
                 first_boundary + bin_width / 2,
                 max_x,
-                by = bin_width)
+                by = max(bin_width, range_x %/% max_labels))
         ) +
         labs(
             title = title_text,
@@ -224,25 +227,37 @@ plot_histogram <- function(
 ```{r}
 labels_dict <- list(
     "respondents_current_age" =
-        c("Respondents' Age", "Years"),
+        c("Respondents' Age", "years"),
     "number_of_years_completed_at_level_v106" =
-        c("Completed Years only in their Highest Education Level", "Years"),
+        c("Completed Years only in their Highest Education Level", "years"),
     "education_in_single_years" =
-        c("total years of education", "Years"),
+        c("total years of education", "years"),
     "total_children_ever_born" =
-        c("total children dead/alive", "number of children"),
+        c("total children dead/alive", "children"),
     "age_of_respondent_at_1st_birth" =
-        c("age at first pregnancy", "Years"),
+        c("age at first pregnancy", "years"),
     "duration_of_current_pregnancy" =
-        c("duration of current pregnancy", "Years"),
+        c("duration of current pregnancy", "years"),
     "number_of_living_children" =
-        c("number of living children", "number of children"),
+        c("number of living children", "children"),
     "living_children_plus_current_pregnancy" =
-        c("living children plus current pregnancy", "number of children"),
+        c("living children plus current pregnancy", "children"),
     "how_many_pregnancies_have_you_had_that_did_not_end_in_a_live_birth" =
         c("pregnancies that did not end in a live birth", "babies"),
     "total_number_of_all_pregnancies" =
-        c("total number of pregnancies", "babies")
+        c("total number of pregnancies", "babies"),
+    "births_in_last_5_years" =
+        c("number of births in last 5 years", "babies"),
+    "births_in_past_year" =
+        c("number of births in past year", "babies"),
+    "marriage_to_first_birth_interval_months" =
+        c("marriage to first birth time interval", "months"),
+    "age_at_first_sex" =
+        c("age at first sex", "years"),
+    "ideal_number_of_children" =
+        c("ideal number of children", "children"),
+    "age_at_first_menstrual_period" =
+        c("age at first menstrual period", "years")
 )
 ```
 </details>
@@ -251,9 +266,40 @@ labels_dict <- list(
 clean_interval_variables <- names(labels_dict)
 
 for (variable in clean_interval_variables) {
+    x <- data[[variable]]
+
+    special_code <- variables_with_spec |>
+        filter(.data$variable == .env$variable) |>
+        pull(special_code)
+
+    special_values <- variables_with_spec |>
+        filter(.data$variable == .env$variable) |>
+        mutate(
+            Frequency = sapply(
+                .data$special_code,
+                FUN = function(code) sum(x == code, na.rm = TRUE)
+            )) |>
+        select(
+            "Special Values" = special_label,
+            Frequency
+        ) |>
+        filter(Frequency > 0)
+
+    x <- x[!(x %in% special_code)]
+    x <- x[!is.na(x)]
+
     cat("\n\n#### For", variable, "\n\n")
+
+    print(kable(data.frame("Min" = min(x), "Max" = max(x))))
+
+    if (nrow(special_values) > 0) {
+        print(kable(special_values))
+    } else {
+        cat("No special values observeed.\n\n")
+    }
+
     print(plot_histogram(
-        x = data[[variable]],
+        x = x,
         title_text = paste("Distribution of", labels_dict[[variable]][1]),
         x_axis_text = labels_dict[[variable]][2]
     ))
