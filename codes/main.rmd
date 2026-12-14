@@ -927,3 +927,19 @@ print(kable(
 ))
 ```
 </details>
+
+
+<details>
+<summary>Variable Pairs worth studying</summary>
+```{r worthy-pairs, echo=FALSE, results="asis"}
+worthy_pairs <- assoc_table |>
+    filter(value >= 0.2) |>
+    arrange(desc(value))
+assoc_table$value <- round(assoc_table$value, 3)
+print(kable(
+    worthy_pairs,
+    col.names = c("Variable 1", "Variable 2", "Variance Explained"),
+    caption = "Variable Pairs Worth Studying"
+))
+```
+</details>
