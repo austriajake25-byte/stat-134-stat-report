@@ -782,7 +782,7 @@ nominal-nominal block, and the mixed quadrants easy to spot.
 <details>
 <summary>Show association heatmap code</summary>
 ```{r assoc-heatmap-compute, eval=TRUE}
-excluded_vars <- c("x", "caseid", "V511")
+excluded_vars <- c("X", "caseid", "V511")
 
 all_interval <- setdiff(interval_variables, excluded_vars)
 all_nominal  <- setdiff(nominal_variables, excluded_vars)
@@ -876,8 +876,31 @@ for (i in seq_len(n_vars - 1)) {
     }
 }
 
+# Hierarchical clustering
+diag(assoc_mat) <- 1
+
+# Replace missing associations with zero
+assoc_mat[!is.finite(assoc_mat)] <- 0
+
+# Convert associations into distances
+distance_mat <- as.dist(1 - assoc_mat)
+
+hc <- hclust(distance_mat, method = "average")
+
+# Reorder variables
+ordered_vars <- rev(rownames(assoc_mat)[hc$order])
+
+# Reorder association matrix
+assoc_mat <- assoc_mat[ordered_vars, ordered_vars]
+
+# Recreate association dataframe
 assoc_df <- as.data.frame(as.table(assoc_mat))
 names(assoc_df) <- c("Var1", "Var2", "value")
+
+# Remove self-associations
+assoc_df <- assoc_df |>
+    filter(Var1 != Var2)
+
 assoc_df$Var1 <- factor(assoc_df$Var1, levels = ordered_vars)
 assoc_df$Var2 <- factor(assoc_df$Var2, levels = ordered_vars)
 ```
@@ -915,25 +938,13 @@ ggplot(assoc_df, aes(x = Var1, y = Var2, fill = value)) +
     coord_fixed()
 ```
 
-<details>
-<summary>Show numeric version of the matrix</summary>
-```{r assoc-heatmap-table, echo=FALSE, results="asis"}
-assoc_table <- assoc_df
-assoc_table$value <- round(assoc_table$value, 3)
-print(kable(
-    assoc_table,
-    col.names = c("Variable 1", "Variable 2", "Variance Explained"),
-    caption = "Proportion of Variance Explained (r\u00b2 / V\u00b2 / \u03b7\u00b2) for All Pairs"
-))
-```
-</details>
-
 
 <details>
 <summary>Variable Pairs worth studying</summary>
 ```{r worthy-pairs, echo=FALSE, results="asis"}
+assoc_table <- assoc_df
+assoc_table$value <- round(assoc_table$value, 3)
 worthy_pairs <- assoc_table |>
-    filter(value >= 0.2) |>
     arrange(desc(value))
 assoc_table$value <- round(assoc_table$value, 3)
 print(kable(
