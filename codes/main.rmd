@@ -262,7 +262,9 @@ labels_dict <- list(
 ```
 </details>
 
-```{r, results="asis"}
+<details>
+<summary>Show plot histogram code</summary>
+```{r interval-vars-display, eval=FALSE}
 clean_interval_variables <- names(labels_dict)
 
 for (variable in clean_interval_variables) {
@@ -292,11 +294,7 @@ for (variable in clean_interval_variables) {
 
     print(kable(data.frame("Min" = min(x), "Max" = max(x))))
 
-    if (nrow(special_values) > 0) {
-        print(kable(special_values))
-    } else {
-        cat("No special values observeed.\n\n")
-    }
+    print(kable(special_values))
 
     print(plot_histogram(
         x = x,
@@ -304,6 +302,10 @@ for (variable in clean_interval_variables) {
         x_axis_text = labels_dict[[variable]][2]
     ))
 }
+```
+</details>
+
+```{r ref.label="interval-vars-display", echo=FALSE, results="asis"}
 ```
 
 <br>
@@ -338,7 +340,9 @@ plot_bar <- function(
 ```
 </details>
 
-```{r, results="asis"}
+<details>
+<summary>Show plot bar code</summary>
+```{r nominal-vars-display, eval=FALSE}
 for (variable in nominal_variables) {
     variable_name <- str_to_title(str_replace_all(variable, "_", " "))
 
@@ -358,4 +362,8 @@ for (variable in nominal_variables) {
         )
     )
 }
+```
+</details>
+
+```{r ref.label="nominal-vars-display", echo=FALSE, results="asis"}
 ```
