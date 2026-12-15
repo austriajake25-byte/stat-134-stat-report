@@ -18,6 +18,8 @@ suppressWarnings(
         library(stringr)
         library(tidyr)
         library(UpSetR)
+        library(ggdag)
+        library(ggrepel)
     })
 )
 
@@ -26,16 +28,18 @@ data <- readRDS("../datasets/renamed_dataset.rds")
 
 
 ```{r, include=FALSE}
-compare_categorical <- function(var1, var2, caption) {
+compare_categorical <- function(var1, var2, caption, df = data) {
 
-    plot_data <- data |>
+    raw_filtered <- df |>
         filter(
             !is.na(.data[[var1]]),
             !is.na(.data[[var2]])
         ) |>
         mutate(
             across(all_of(c(var1, var2)), as.factor)
-        ) |>
+        )
+
+    plot_data <- raw_filtered |>
         group_by(across(all_of(c(var1, var2)))) |>
         summarise(n = n(), .groups = "drop") |>
         group_by(across(all_of(var1))) |>
@@ -49,9 +53,10 @@ compare_categorical <- function(var1, var2, caption) {
         ) |>
         ungroup()
 
+    # Built from raw observations, NOT from the summarised plot_data.
     contingency_table <- table(
-        droplevels(plot_data[[var1]]),
-        droplevels(plot_data[[var2]])
+        droplevels(raw_filtered[[var1]]),
+        droplevels(raw_filtered[[var2]])
     )
 
     cramer_v <- if (
@@ -145,31 +150,11 @@ compare_categorical <- function(var1, var2, caption) {
 ```
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```{r, results='asis'}
 compare_categorical(
     "current_marital_status",
     "ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant",
     caption = "Use of Contraceptives and Avoiding or Delaying Preganancy"
-
 )
 ```
 
@@ -249,8 +234,6 @@ summary(heard_family_planning)
 
 
 ```{r}
-library(UpSetR)
-
 upset_data <- data |>
     select(
         Radio = heard_family_planning_on_radio_last_few_months,
@@ -290,5 +273,451 @@ compare_categorical(
     "heard_family_planning",
     "knowledge_of_any_contraceptive_method",
     "Having Heard of Family Planning and Knowledge of Contraceptive Methods"
+)
+```
+
+```{r, results='asis'}
+outcome_var <- "knowledge_of_any_contraceptive_method"
+
+# Exclude IDs, outcome, and downstream contraceptive-use/behaviour variables
+# (those are consequences of knowledge, not plausible upstream predictors)
+downstream_vars <- c(
+    "ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant",
+    "current_contraceptive_method",
+    "current_use_by_method_type",
+    "intention_to_use",
+    "preferred_future_method",
+    "contraceptive_use_and_intention",
+    "decision_maker_for_using_contraception",
+    "decision_maker_for_not_using_contraception",
+    "years_since_sterilization",
+    "age_at_sterilization"
+)
+
+excluded_vars <- c("X", "caseid", "V511", "V5117", outcome_var, downstream_vars)
+
+# ---- helper: association measures ------------------------------------------
+get_special_codes <- function(v) {
+    if (exists("variables_with_spec", inherits = TRUE)) {
+        variables_with_spec$special_code[variables_with_spec$variable == v]
+    } else numeric(0)
+}
+
+cramers_v <- function(x, y) {
+    ok <- !is.na(x) & !is.na(y)
+    x <- droplevels(as.factor(x[ok]))
+    y <- droplevels(as.factor(y[ok]))
+    n <- length(x)
+    if (n < 30) return(c(n = n, effect = NA_real_))
+    tab <- table(x, y)
+    if (nrow(tab) < 2 || ncol(tab) < 2) return(c(n = n, effect = NA_real_))
+    chi <- suppressWarnings(chisq.test(tab, correct = FALSE))
+    v <- sqrt(as.numeric(chi$statistic) /
+                  (n * (min(nrow(tab), ncol(tab)) - 1)))
+    c(n = n, effect = v)
+}
+
+eta_sq <- function(y, g) {
+    ok <- !is.na(y) & !is.na(g) & is.finite(y)
+    y <- y[ok]
+    g <- droplevels(as.factor(g[ok]))
+    n <- length(y)
+    if (n < 30 || nlevels(g) < 2) return(c(n = n, effect = NA_real_))
+    tab <- summary(aov(y ~ g))[[1]]
+    ss_between <- tab[["Sum Sq"]][1]
+    ss_total   <- sum(tab[["Sum Sq"]])
+    if (!is.finite(ss_total) || ss_total == 0) return(c(n = n, effect = NA_real_))
+    c(n = n, effect = ss_between / ss_total)
+}
+
+is_categorical <- function(x) {
+    is.factor(x) || is.character(x) ||
+        (is.numeric(x) && length(unique(x[!is.na(x)])) <= 2)
+}
+
+outcome_fac <- droplevels(as.factor(data[[outcome_var]]))
+candidate_vars <- setdiff(names(data), excluded_vars)
+
+assoc_results <- do.call(rbind, lapply(candidate_vars, function(v) {
+    x <- data[[v]]
+    if (is_categorical(x)) {
+        res <- cramers_v(x, outcome_fac)
+        measure <- "Cramer's V"
+    } else {
+        sp <- get_special_codes(v)
+        if (length(sp)) x[x %in% sp] <- NA
+        res <- eta_sq(x, outcome_fac)
+        measure <- "eta-squared"
+    }
+    data.frame(
+        variable = v,
+        measure  = measure,
+        n        = as.integer(res["n"]),
+        effect   = as.numeric(res["effect"]),
+        stringsAsFactors = FALSE
+    )
+})) |>
+    filter(n >= 30, is.finite(effect)) |>
+    arrange(desc(effect))
+
+print(knitr::kable(
+    assoc_results,
+    caption = "Association with knowledge of any contraceptive method",
+    digits = 4
+))
+```
+
+
+```{r, fig.height = 7, fig.width = 20}
+p_assoc <- assoc_results |>
+    mutate(
+        label = str_wrap(str_replace_all(variable, "_", " "), width = 15),
+        label = factor(label, levels = label[order(effect)])
+    ) |>
+    ggplot(aes(x = label, y = effect, colour = measure)) +
+    geom_segment(aes(xend = label, yend = 0), linewidth = 0.7) +
+    geom_point(size = 3) +
+    geom_text(
+        aes(label = sprintf("%.3f", effect)),
+        vjust = -0.6, size = 3, show.legend = FALSE
+    ) +
+    scale_y_continuous(limits = c(0, max(assoc_results$effect) * 1.18)) +
+    labs(
+        title = "Association with knowledge of any contraceptive method",
+        subtitle = "Cramer's V for categorical predictors; eta-squared for numeric predictors",
+        x = NULL, y = "Association strength"
+    ) +
+    theme_minimal(base_size = 11) +
+    theme(
+        axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+        legend.position  = "bottom",
+        legend.direction = "horizontal",
+        plot.margin = margin(10, 10, 10, 10)
+    )
+
+print(p_assoc)
+```
+
+
+```{r, results='asis'}
+# ---- select variables worth retaining --------------------------------------
+min_effect <- 0.05
+max_vars   <- 10
+
+selected <- assoc_results |>
+    filter(effect >= min_effect) |>
+    slice_head(n = max_vars)
+
+if (nrow(selected) == 0) selected <- slice_head(assoc_results, 1)
+
+# Assign layers for a meaningful left-to-right DAG
+layer_map <- list(
+    `1` = c(
+        "respondents_current_age", "educational_attainment",
+        "highest_educational_level", "education_in_single_years",
+        "number_of_years_completed_at_level_v106", "wealth_index",
+        "type_of_place_of_residence", "religion", "ethnicity",
+        "current_marital_status", "ever_been_married_or_in_union",
+        "currently_or_formerly_or_never_in_union"
+    ),
+    `2` = c(
+        "heard_family_planning_on_radio_last_few_months",
+        "heard_family_planning_on_tv_last_few_months",
+        "heard_family_planning_in_newspaper_or_magazine_last_few_months",
+        "heard_family_planning_by_text_messages_on_mobile_phone",
+        "read_information_about_contraception_on_the_internet"
+    ),
+    `3` = c(
+        "knowledge_of_ovulatory_cycle",
+        "can_women_get_pregnant_after_birth_and_before_period",
+        "total_children_ever_born", "number_of_living_children",
+        "total_number_of_all_pregnancies", "age_at_first_sex",
+        "age_of_respondent_at_1st_birth", "age_at_first_menstrual_period",
+        "currently_pregnant", "fertility_preference", "ideal_number_of_children"
+    )
+)
+
+selected <- selected |>
+    mutate(
+        layer = case_when(
+            variable %in% layer_map$`1` ~ 1L,
+            variable %in% layer_map$`2` ~ 2L,
+            variable %in% layer_map$`3` ~ 3L,
+            TRUE ~ 1L
+        )
+    ) |>
+    mutate(short_label = str_wrap(str_replace_all(variable, "_", " "), 22))
+
+# ---- build DAG and extract edges -------------------------------------------
+dag_formula <- as.formula(
+    paste(outcome_var, "~", paste(selected$variable, collapse = " + "))
+)
+dag <- dagify(dag_formula, outcome = outcome_var)
+
+ed <- dagitty::edges(dag)
+if ("from" %in% names(ed)) {
+    ed <- ed |> rename(v = from, w = to)
+}
+ed <- as.data.frame(ed)
+
+# ---- layered coordinates ---------------------------------------------------
+layer_spacing <- 2.8
+
+layout_pred <- selected |>
+    group_by(layer) |>
+    mutate(
+        x = layer * layer_spacing,
+        y = if (n() == 1) 0 else seq(1.2, -1.2, length.out = n())
+    ) |>
+    ungroup() |>
+    transmute(
+        name = variable,
+        x, y,
+        short_label = str_wrap(str_replace_all(variable, "_", " "), 20)
+    )
+
+layout_outcome <- tibble(
+    name = outcome_var,
+    x = (max(selected$layer) + 1) * layer_spacing,
+    y = 0,
+    short_label = str_wrap("Knowledge of any contraceptive method", 20)
+)
+
+layout_all <- bind_rows(layout_pred, layout_outcome)
+
+# ---- edge data with coordinates and effect size ----------------------------
+edges_plot <- ed |>
+    left_join(layout_all |> select(name, x_from = x, y_from = y),
+              by = c("v" = "name")) |>
+    left_join(layout_all |> select(name, x_to = x, y_to = y),
+              by = c("w" = "name")) |>
+    left_join(selected |> select(variable, effect),
+              by = c("v" = "variable")) |>
+    mutate(effect = ifelse(is.na(effect), 0.02, effect))
+
+# ---- plot ------------------------------------------------------------------
+p_dag <- ggplot() +
+    geom_segment(
+        data = edges_plot,
+        aes(
+            x = x_from, y = y_from,
+            xend = x_to, yend = y_to,
+            linewidth = effect,
+            colour = effect
+        ),
+        arrow = grid::arrow(length = grid::unit(3.5, "pt"), type = "closed"),
+        lineend = "round",
+        na.rm = TRUE
+    ) +
+    geom_point(
+        data = layout_all,
+        aes(x = x, y = y),
+        colour = "steelblue", size = 4
+    ) +
+    geom_label_repel(
+        data = layout_all,
+        aes(x = x, y = y, label = short_label),
+        size = 2.8,
+        box.padding = 0.5,
+        label.padding = 0.15,
+        max.overlaps = Inf,
+        min.segment.length = 0,
+        fill = alpha("white", 0.85),
+        seed = 42
+    ) +
+    scale_linewidth(range = c(0.3, 2.8)) +
+    scale_colour_gradient(low = "grey70", high = "firebrick") +
+    labs(
+        title = "Upstream factors for contraceptive knowledge",
+        subtitle = "Edge width = Cramer's V or eta-squared",
+        linewidth = "Association",
+        colour = "Association"
+    ) +
+    theme_void(base_size = 11) +
+    theme(
+        plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5),
+        legend.position = "bottom",
+        plot.margin = margin(10, 10, 10, 10)
+    )
+
+print(p_dag)
+```
+
+
+```{r, results='asis'}
+# ---- Aware but not using, and not intending to use -------------------------
+#
+# Question: among women who know at least one contraceptive method but are
+# not currently using contraception, what predicts whether they intend to
+# use? We compare across religion and age.
+#
+# DHS convention: `intention_to_use` is only asked of non-users, so a
+# non-missing `intention_to_use` already implies non-use. We verify this
+# with a cross-tab first.
+
+# Step 1: verify DHS convention with a cross-tab
+cat("\n\n#### Cross-tab: current use x intention\n\n")
+print(knitr::kable(
+    table(
+        Use       = data$current_use_by_method_type,
+        Intention = data$intention_to_use,
+        useNA     = "ifany"
+    ),
+    caption = "Current use x intention to use"
+))
+
+# Step 2: define subgroups explicitly
+data <- data |>
+    mutate(
+        aware = !is.na(knowledge_of_any_contraceptive_method) &
+                knowledge_of_any_contraceptive_method != "Knows no method",
+        aware_nonuser     = aware & !is.na(intention_to_use),
+        aware_intender    = aware & !is.na(intention_to_use) &
+                            intention_to_use != "Does not intend",
+        aware_nonintender = aware & !is.na(intention_to_use) &
+                            intention_to_use == "Does not intend"
+    )
+
+# Step 3: subgroup sizes
+cat("\n\n#### Subgroup sizes\n\n")
+print(knitr::kable(
+    data.frame(
+        Group = c(
+            "Aware non-users (any intention)",
+            "  intend to use",
+            "  do not intend to use"
+        ),
+        n = c(
+            sum(data$aware_nonuser, na.rm = TRUE),
+            sum(data$aware_intender, na.rm = TRUE),
+            sum(data$aware_nonintender, na.rm = TRUE)
+        )
+    ),
+    caption = "Aware non-users by intention to use"
+))
+
+# Step 4: "Why?" - within aware non-users, does intention vary by religion
+# and age?
+aware_nonusers <- data |> filter(aware_nonuser)
+
+compare_categorical(
+    "religion",
+    "intention_to_use",
+    "Intention to use among aware non-users, by religion",
+    df = aware_nonusers
+)
+
+compare_categorical(
+    "age_group",
+    "intention_to_use",
+    "Intention to use among aware non-users, by age group",
+    df = aware_nonusers
+)
+
+# Step 5: "Who decides not to use?" - only asked of non-intenders.
+nonintenders <- data |> filter(aware_nonintender)
+
+compare_categorical(
+    "religion",
+    "decision_maker_for_not_using_contraception",
+    "Decision-maker for not using, among aware non-intenders, by religion",
+    df = nonintenders
+)
+
+compare_categorical(
+    "age_group",
+    "decision_maker_for_not_using_contraception",
+    "Decision-maker for not using, among aware non-intenders, by age group",
+    df = nonintenders
+)
+```
+
+
+```{r, results='asis'}
+# ---- Among current users: method choice by socio-demographics ---------------
+#
+# "Among those who use, why?" -> method choice among current users.
+# Outcome: current contraceptive method.
+# Predictors: age group, number of living children, religion, wealth index.
+
+# 1. Check coding of "user" and the method variable
+cat("\n\n#### Distribution of current_use_by_method_type\n\n")
+print(knitr::kable(
+    as.data.frame(table(data$current_use_by_method_type, useNA = "ifany")),
+    col.names = c("Category", "n"),
+    caption = "Current use by method type (all respondents)"
+))
+
+cat("\n\n#### Distribution of current_contraceptive_method (top levels)\n\n")
+print(knitr::kable(
+    as.data.frame(table(data$current_contraceptive_method, useNA = "ifany")) |>
+        arrange(desc(Freq)),
+    col.names = c("Method", "n"),
+    caption = "Current contraceptive method (all respondents)"
+))
+
+# 2. Define user flag and binned number of living children
+data <- data |>
+    mutate(
+        is_user = !is.na(current_use_by_method_type) &
+                  current_use_by_method_type != "Not using",
+        kids_category = cut(
+            number_of_living_children,
+            breaks = c(-1, 0, 1, 2, 3, 4, Inf),
+            labels = c("0", "1", "2", "3", "4", "5+")
+        )
+    )
+
+users <- data |> filter(is_user)
+
+cat("\n\n#### Number of current users: ", nrow(users), "\n\n", sep = "")
+
+# 3. Overall method distribution among users
+cat("\n\n#### Method distribution among current users\n\n")
+print(knitr::kable(
+    as.data.frame(table(users$current_contraceptive_method)) |>
+        arrange(desc(Freq)) |>
+        mutate(Percent = round(100 * Freq / sum(Freq), 1)),
+    col.names = c("Method", "n", "%"),
+    caption = "Current contraceptive method among users"
+))
+
+# 4. Specific method by each socio-demographic (users only)
+compare_categorical(
+    "age_group",
+    "current_contraceptive_method",
+    "Method type by age group, among current users",
+    df = users
+)
+
+compare_categorical(
+    "kids_category",
+    "current_contraceptive_method",
+    "Method type by number of living children, among current users",
+    df = users
+)
+
+compare_categorical(
+    "religion",
+    "current_contraceptive_method",
+    "Method type by religion, among current users",
+    df = users
+)
+
+compare_categorical(
+    "wealth_index",
+    "current_contraceptive_method",
+    "Method type by wealth index, among current users",
+    df = users
+)
+
+# 5. Simplified view: modern vs traditional method by wealth index
+#    (the "important" one you called out)
+compare_categorical(
+    "wealth_index",
+    "current_use_by_method_type",
+    "Modern vs traditional method by wealth index, among current users",
+    df = users
 )
 ```
