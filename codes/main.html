@@ -16713,7 +16713,6 @@ Setup: objective-specific helper functions
         stringsAsFactors = FALSE
     )
     df &lt;- df[order(-df$Frequency), ]
-    df$Cumulative_Percent &lt;- round(cumsum(df$Percent), 2)
     df
 }
 
@@ -16828,22 +16827,14 @@ wealth) that verify the profile is internally consistent.</p>
 <p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABUAAAAPACAMAAADDuCPrAAABXFBMVEUAAAAAADoAAGYAOjoAOmYAOpAAZrY6AAA6OgA6Ojo6OmY6ZmY6ZpA6ZrY6kLY6kNtGgrRNTU1NTW5NTY5Nbm5Nbo5NbqtNjshmAABmADpmOgBmOjpmZgBmZjpmZmZmZpBmkGZmkJBmkLZmkNtmtrZmtttmtv9uTU1ubk1ubm5ubo5ujqtujshuq+SOTU2Obk2Obm6Oq6uOq8iOq+SOyOSOyP+QOgCQOjqQZgCQZjqQZmaQkDqQkGaQkLaQtraQttuQtv+Q29uQ2/+rbk2rbm6rjm6ryOSr5P+2ZgC2Zjq2kDq2kGa2kJC2tpC2tra2ttu229u22/+2///Ijk3Ijm7Iq27I5P/I///bkDrbkGbbtmbbtpDbtrbb27bb29vb2//b/7bb///kq27kyI7kyKvk5Mjk///r6+v/tmb/yI7/25D/27b/29v/5Kv/5Mj//7b//8j//9v//+T///+MQ2DBAAAACXBIWXMAAB2HAAAdhwGP5fFlAAAgAElEQVR4nO2d/Zsj5ZmdNWZMMxhMGgfMQsyuvfFMEmy8Sdbe4GSXxIR1YxLbMA6eBWOHsWPP8DHQ0///dUV6Sh9Vkrqr9NZbrfOe9z6/QA/S6XOequdGHyXN7AIhhFCSZscOgBBCpQqAIoRQogAoQgglCoAihFCiAChCCCUKgCKEUKIAKEIIJQqAIoRQogAoQgglCoAihFCiAChCCCUKgCKEUKIAKEIIJQqAIoRQogAoQgglCoDK69OT2Vq3vvHm+s+/fGl242fDbZY3P//JbHb7gN9+4G+5Uh/emld44r9nckvT2Wz2XA6fB7N8c0HlCoDKqw3QuW58f/nnV6Hto1d2/suhAF1aZAToO03+42LnQIDuGWSj4wD00jjoSAKg8toC6Gz2bPPnl6NtDsnd/3IYQNcW+QD6oEn/tfezuKXqIIDuHWSjYwD0ijjoSAKg8poD9OufNP96/vEbCwb1EeAq6A0EaM5n7kvdmyPnzf6bTayDAHrFFI4B0AkOChopACqvFkCbn3q3SBOgc3Q9mdcxMUUWgM6PAwBFAFRfXYAGQXtAJAvQLG/fXGOKK6Yw/0/X/mIEANUTAJXXFkDjqfDVawRAM6W4YgrzOXaOynUIgOoJgMprG6DzNQoGbNbpszeeWlwf9MyvV7dfv909h+3t83fmzzaf/lnnTaSPX5n/9+XtO1C5Fw9vWxatpf34lcXLB8+8t7nX7fmvnv/ZE9/bh5LOzdfvhHUetrXiNT06v2C72DL7Z/Pss6d/vXEZkuv8o0XjZz9pd936dTv3aw9yJ8v85rvPA87fXdzm6Tc3jt25dhtf3b4nTksfLW40v9Uf1jEW14tdXRZlEgCV1zZAFxhZLOMKbefvrN+fv/nexS5Az5of2gC9t7z9M43vIIAu7ri8CmB9r9urX737wGjr5pcD9Gx1/02P5S/YLtZkf9DNPizXZy+vfl533fl1O/drD3Inyzz7ziPZf1mV/Polc+02vrr9lXFaWlWb/4fbw8uiTAKg8toG6GLxFn+wQtvZbKMFnrYAemu50i2Avrq+fWM8BKCLx70797q19Ucbbd/8UoCu4rVAuHqNd7tY3OS7J23bgbk2V4J97d8su+79dd37tQe5k2WP7s06d78MoOvGve0vj7N/0OsLz/rLokwCoPLaB9DFDi/RttirZxfP3j7/xWy5L5un3bHT3/zk4vM/tK8DnS/ke8sHKnH7PYu+tmhjevEE8OP2vZo/CqOt11V3b77v1cdWvPj3RY/P31neY7dYk/3mr7dT9OWK+y2sPorHZs+tfnXn1+3rs57CniHvO06zm28uH+1dNtftxpe2vzJOd9A3vv/J4tWDk9YdF48zPzy5oizKJAAqrx2APugA9N7mQcUO/WJzlgvTBmhzh/Oz5aOpAQD99GT9bLB1r+UfrV6V7WTevvllAN3EW0F42W+3WJP9k7btoFyLGzWf3wqH5/b+un191lPYM+Qdna0fhy+fIlwG0NafXd7+yjgbde+4eqDalP3spcvLokwCoPLqB+jNrZXoAHS1ci2ArlZotVgDALqhQ/teK6OdSzz33PwSgK7itbkU75/sKbYn+6BcrXgr4O7+un192gDdHvK2WpRqPWrfA9A1A69sf2WcjR50+i/+tWX1YHZpWZRJAFRePQCNN1W+8U9/aN2gA9DWfq0AuubYcsP7Adq5+GkXS9uPyvbd/BKAruK1F/tB3HK32G72Qbm2b/Tc3l+3r896CnuGvK0Huy8E7wfo+lZXtr8yzl41V6a2y64euu5xR5kEQOXV8xro+g2Cp/9xdasOQJ/s/mGHJvfWyOkBaGd1l6jYc6+V9t38EoAu79d+m2P5Vsdusd3sg3J1bnQv/uueX3flFPYMeVsPdp/a7wfo+lZXtr8yzo7Of/+/f3oSp0XnNmeXlkWZBEDltQPQs+678K39uNlcgdgD0A5yRAG6uMdOsd3sQwG6ed3vwV6mXNJnY7875G3teW00GaC9cdr6OC5QDTUA3ZTdD9Br/wCAswCovPquA11cJL1ejt134a8CqO4j0KbxVrHd7NcG0N0hb+tIAN1cBgpAjyEAKq9tgC7eB1k8ke2s0+f/65W4amV1zeaUT+Evv9dK+27eD9C9b260i/U8hb8s1yVP4bd/XT+xOkPe1liAHh5n+UcL3frGd3/1f1+64ik8bxxNJAAqrz2fhY/HGDvrdL66RrEPoFe8ibTzhu+VbyJdBtAD3kR6cnOrS9/cWBUb/CZSN9clbyJt/7phxDq/7ELQB923h7aSnF0J0PQ495aXgV7sexNpNa+rZovGCYDK67JvY9qPtiEAXdmtvpLtrPNQaB9At97Ov+zip7X23LwHoFtvT++y8bm92Qfl2rrRc/t+3ZXE2jfkbbUuY1rdfM9cLwHoYXFaat3qwc7ls63LmLbdUSYBUHld9n2gu2hbPeLoA+jq0vMVj+6tLzmc/9shF9JfCtDhF9I/uXOPPWxcFtuTfVCu7o3W19Z3f92VxNoz5B2drW+zRNm+uV4C0APjrNUK8+nJ5qMFzYX08fT+krIokwCovFoA/fx38U5G80Cnhbabby5usPg04/oz483CXALQzecaw2rxSOXm/1i9TxJ3WFtc+VHOSwE6/KOcT7bvsfiUZnwmcYW9brEm+9r29v5ftCdX50brW3V/3b77raewZ8j7jlPzUc71k/w9c70EoAfG6cw5nsLHhzQ3H2FafJTzo6vKokwCoPLa+TuRlju0Qtu9nf+2fNv19mUAfXXLqvU27XdPNrsaFqvfsny3ovU27pUA3b15H0Db7xU3hNoptrjJrc6fDMy18b7xne6MWr/u8vvd3jfkXbVu0yTZM9fLAHpgnLW6J8fOkbq0LMokACqvLYCuL0NcP6Fbf4va+m/sfLDanUvehV+t+mpDv1x9AdrtT5eLvrbYPJdfXy/z7A4Q97wDvXPzPoBenK+vE1p+YdxOsci+/GK2G3972S/al2tFkBu3168B7vy6ffdbD3LPkHf14dbX2e2Z62UAPTROe4TL3/FvVy/Urq9seua/XFoWZRIAlVfn74X/680XCW9eEfv83Xhc9vSb65dKP1xcW/3Nyy9jiq8Xbn27bvMVvPM/WAN0ZdF63e2jxUU8T7S/8fcKgO7cvBegi0vCT2at7yPeKbbM/nLn24MH5vo4vob5vfabKFu/bu/9VoPcN+RdbX2h8p65XgrQQ+Os1XxT8iLW5n8Xi9+6cDrbPFzdmS3KIgCKihEXNB4m5jW9ACgqRgBhgFqPXK/+8hGUQwAUFSMAOkCba6c613+iaQRAUTECoAMU104tXin/+I3tN5xQfgFQVIwA6BCdbd5z5AHo5AKgqBgB0CHaXLLEX8E5vQAoKkYAdJiWf4X9d7nkc3oBUIQQShQARQihRAFQhBBKFABFCKFEAVCEEEoUAEUIoUQBUIQQShQARQihRAFQhBBKFABFCKFEAVCEEEoUAEUIoUQBUIQQShQARQihRB0XoH8Z+9/7bjC9g0CESkoIRLCYo0WJ6SP03yAEQEc6CESopIRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACgoeOPqY7TzaKEQASLOVqUAKCh44+pjtPNooRABIs5WpQAoKHjj6mO082ihEAEizlalACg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" alt width="672" /></p>
 <div id="current_marital_status" class="section level4">
 <h4>current_marital_status</h4>
-<table style="width:99%;">
+<table>
 <caption>Distribution of current_marital_status</caption>
-<colgroup>
-<col width="3%" />
-<col width="47%" />
-<col width="13%" />
-<col width="10%" />
-<col width="25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left"></th>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -16852,42 +16843,36 @@ wealth) that verify the profile is internally consistent.</p>
 <td align="left">Never in union</td>
 <td align="right">1124</td>
 <td align="right">43.67</td>
-<td align="right">43.67</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Married</td>
 <td align="right">844</td>
 <td align="right">32.79</td>
-<td align="right">76.46</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Living with partner</td>
 <td align="right">473</td>
 <td align="right">18.38</td>
-<td align="right">94.84</td>
 </tr>
 <tr class="even">
 <td align="left">6</td>
 <td align="left">No longer living together/separated</td>
 <td align="right">110</td>
 <td align="right">4.27</td>
-<td align="right">99.11</td>
 </tr>
 <tr class="odd">
 <td align="left">4</td>
 <td align="left">Widowed</td>
 <td align="right">21</td>
 <td align="right">0.82</td>
-<td align="right">99.93</td>
 </tr>
 <tr class="even">
 <td align="left">5</td>
 <td align="left">Divorced</td>
 <td align="right">2</td>
 <td align="right">0.08</td>
-<td align="right">100.01</td>
 </tr>
 </tbody>
 </table>
@@ -16898,20 +16883,12 @@ wealth) that verify the profile is internally consistent.</p>
 <table>
 <caption>Distribution of
 currently_or_formerly_or_never_in_union</caption>
-<colgroup>
-<col width="3%" />
-<col width="48%" />
-<col width="12%" />
-<col width="10%" />
-<col width="24%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left"></th>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -16920,21 +16897,18 @@ currently_or_formerly_or_never_in_union</caption>
 <td align="left">Currently in union/living with a man</td>
 <td align="right">1317</td>
 <td align="right">51.17</td>
-<td align="right">51.17</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">Never in union</td>
 <td align="right">1124</td>
 <td align="right">43.67</td>
-<td align="right">94.84</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Formerly in union/living witn a man</td>
 <td align="right">133</td>
 <td align="right">5.17</td>
-<td align="right">100.01</td>
 </tr>
 </tbody>
 </table>
@@ -16950,7 +16924,6 @@ currently_or_formerly_or_never_in_union</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -16959,28 +16932,24 @@ currently_or_formerly_or_never_in_union</caption>
 <td align="left">NA</td>
 <td align="right">1317</td>
 <td align="right">51.17</td>
-<td align="right">51.17</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">No</td>
 <td align="right">1124</td>
 <td align="right">43.67</td>
-<td align="right">94.84</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Lived with a man</td>
 <td align="right">76</td>
 <td align="right">2.95</td>
-<td align="right">97.79</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Formerly married</td>
 <td align="right">57</td>
 <td align="right">2.21</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -16996,7 +16965,6 @@ currently_or_formerly_or_never_in_union</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17005,49 +16973,42 @@ currently_or_formerly_or_never_in_union</caption>
 <td align="left">Higher</td>
 <td align="right">1208</td>
 <td align="right">46.93</td>
-<td align="right">46.93</td>
 </tr>
 <tr class="even">
 <td align="left">5</td>
 <td align="left">Complete secondary</td>
 <td align="right">747</td>
 <td align="right">29.02</td>
-<td align="right">75.95</td>
 </tr>
 <tr class="odd">
 <td align="left">4</td>
 <td align="left">Incomplete secondary</td>
 <td align="right">472</td>
 <td align="right">18.34</td>
-<td align="right">94.29</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">Complete primary</td>
 <td align="right">88</td>
 <td align="right">3.42</td>
-<td align="right">97.71</td>
 </tr>
 <tr class="odd">
 <td align="left">2</td>
 <td align="left">Incomplete primary</td>
 <td align="right">49</td>
 <td align="right">1.90</td>
-<td align="right">99.61</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">No education</td>
 <td align="right">10</td>
 <td align="right">0.39</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">7</td>
 <td align="left">Don’t know</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -17063,7 +17024,6 @@ currently_or_formerly_or_never_in_union</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17072,35 +17032,30 @@ currently_or_formerly_or_never_in_union</caption>
 <td align="left">Secondary</td>
 <td align="right">1219</td>
 <td align="right">47.36</td>
-<td align="right">47.36</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">Higher</td>
 <td align="right">1208</td>
 <td align="right">46.93</td>
-<td align="right">94.29</td>
 </tr>
 <tr class="odd">
 <td align="left">2</td>
 <td align="left">Primary</td>
 <td align="right">137</td>
 <td align="right">5.32</td>
-<td align="right">99.61</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">No education</td>
 <td align="right">10</td>
 <td align="right">0.39</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="left">Don’t Know</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -17117,7 +17072,6 @@ number_of_years_completed_at_level_v106</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17126,63 +17080,54 @@ number_of_years_completed_at_level_v106</caption>
 <td align="left">5</td>
 <td align="right">861</td>
 <td align="right">33.45</td>
-<td align="right">33.45</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">3</td>
 <td align="right">815</td>
 <td align="right">31.66</td>
-<td align="right">65.11</td>
 </tr>
 <tr class="odd">
 <td align="left">2</td>
 <td align="left">1</td>
 <td align="right">295</td>
 <td align="right">11.46</td>
-<td align="right">76.57</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">2</td>
 <td align="right">200</td>
 <td align="right">7.77</td>
-<td align="right">84.34</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="left">4</td>
 <td align="right">167</td>
 <td align="right">6.49</td>
-<td align="right">90.83</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">0</td>
 <td align="right">130</td>
 <td align="right">5.05</td>
-<td align="right">95.88</td>
 </tr>
 <tr class="odd">
 <td align="left">8</td>
 <td align="left">7</td>
 <td align="right">89</td>
 <td align="right">3.46</td>
-<td align="right">99.34</td>
 </tr>
 <tr class="even">
 <td align="left">9</td>
 <td align="left">NA</td>
 <td align="right">10</td>
 <td align="right">0.39</td>
-<td align="right">99.73</td>
 </tr>
 <tr class="odd">
 <td align="left">7</td>
 <td align="left">6</td>
 <td align="right">7</td>
 <td align="right">0.27</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -17198,7 +17143,6 @@ number_of_years_completed_at_level_v106</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17207,35 +17151,30 @@ number_of_years_completed_at_level_v106</caption>
 <td align="left">Richest</td>
 <td align="right">1023</td>
 <td align="right">39.74</td>
-<td align="right">39.74</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">Richer</td>
 <td align="right">916</td>
 <td align="right">35.59</td>
-<td align="right">75.33</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Middle</td>
 <td align="right">474</td>
 <td align="right">18.41</td>
-<td align="right">93.74</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Poorer</td>
 <td align="right">143</td>
 <td align="right">5.56</td>
-<td align="right">99.30</td>
 </tr>
 <tr class="odd">
 <td align="left">1</td>
 <td align="left">Poorest</td>
 <td align="right">18</td>
 <td align="right">0.70</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -17251,7 +17190,6 @@ number_of_years_completed_at_level_v106</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17260,56 +17198,48 @@ number_of_years_completed_at_level_v106</caption>
 <td align="left">Roman catholic</td>
 <td align="right">2309</td>
 <td align="right">89.70</td>
-<td align="right">89.70</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Protestant</td>
 <td align="right">140</td>
 <td align="right">5.44</td>
-<td align="right">95.14</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Iglesia ni Cristo</td>
 <td align="right">49</td>
 <td align="right">1.90</td>
-<td align="right">97.04</td>
 </tr>
 <tr class="even">
 <td align="left">6</td>
 <td align="left">Other Christian</td>
 <td align="right">29</td>
 <td align="right">1.13</td>
-<td align="right">98.17</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="left">Islam</td>
 <td align="right">28</td>
 <td align="right">1.09</td>
-<td align="right">99.26</td>
 </tr>
 <tr class="even">
 <td align="left">7</td>
 <td align="left">Other</td>
 <td align="right">14</td>
 <td align="right">0.54</td>
-<td align="right">99.80</td>
 </tr>
 <tr class="odd">
 <td align="left">4</td>
 <td align="left">Aglipay</td>
 <td align="right">3</td>
 <td align="right">0.12</td>
-<td align="right">99.92</td>
 </tr>
 <tr class="even">
 <td align="left">8</td>
 <td align="left">None</td>
 <td align="right">2</td>
 <td align="right">0.08</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -17325,7 +17255,6 @@ number_of_years_completed_at_level_v106</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17334,294 +17263,252 @@ number_of_years_completed_at_level_v106</caption>
 <td align="left">Tagalog</td>
 <td align="right">1848</td>
 <td align="right">71.79</td>
-<td align="right">71.79</td>
 </tr>
 <tr class="even">
 <td align="left">13</td>
 <td align="left">Visaya</td>
 <td align="right">141</td>
 <td align="right">5.48</td>
-<td align="right">77.27</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="left">Bikolano</td>
 <td align="right">135</td>
 <td align="right">5.24</td>
-<td align="right">82.51</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Cebuano</td>
 <td align="right">118</td>
 <td align="right">4.58</td>
-<td align="right">87.09</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Ilokano</td>
 <td align="right">93</td>
 <td align="right">3.61</td>
-<td align="right">90.70</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">Ilonggo</td>
 <td align="right">87</td>
 <td align="right">3.38</td>
-<td align="right">94.08</td>
 </tr>
 <tr class="odd">
 <td align="left">42</td>
 <td align="left">Other</td>
 <td align="right">66</td>
 <td align="right">2.56</td>
-<td align="right">96.64</td>
 </tr>
 <tr class="even">
 <td align="left">37</td>
 <td align="left">Waray</td>
 <td align="right">39</td>
 <td align="right">1.52</td>
-<td align="right">98.16</td>
 </tr>
 <tr class="odd">
 <td align="left">6</td>
 <td align="left">Kapampangan</td>
 <td align="right">32</td>
 <td align="right">1.24</td>
-<td align="right">99.40</td>
 </tr>
 <tr class="even">
 <td align="left">7</td>
 <td align="left">Maranao</td>
 <td align="right">9</td>
 <td align="right">0.35</td>
-<td align="right">99.75</td>
 </tr>
 <tr class="odd">
 <td align="left">8</td>
 <td align="left">Tausog</td>
 <td align="right">6</td>
 <td align="right">0.23</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">9</td>
 <td align="left">Aeta Katutubo</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">10</td>
 <td align="left">Akeanon</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">11</td>
 <td align="left">Antiquenia</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">12</td>
 <td align="left">Ablaan</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">14</td>
 <td align="left">Boholano</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">15</td>
 <td align="left">Chavacano</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">16</td>
 <td align="left">Cuyuno</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">17</td>
 <td align="left">Balangao</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">18</td>
 <td align="left">Higaonon</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">19</td>
 <td align="left">Ibabag</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">20</td>
 <td align="left">Aplai</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">21</td>
 <td align="left">Tuwali</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">22</td>
 <td align="left">Ivatan</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">23</td>
 <td align="left">Maguindanaon</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">24</td>
 <td align="left">Manobo</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">25</td>
 <td align="left">Mandaya</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">26</td>
 <td align="left">Masbateno</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">27</td>
 <td align="left">Negrense</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">28</td>
 <td align="left">Pangadinense</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">29</td>
 <td align="left">Romblomanon</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">30</td>
 <td align="left">Sama</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">31</td>
 <td align="left">Siquijodnon</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">32</td>
 <td align="left">Kalibunan</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">33</td>
 <td align="left">Surigaonon</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">34</td>
 <td align="left">Kaulo</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">35</td>
 <td align="left">Teduray</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">36</td>
 <td align="left">Tinggian</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">38</td>
 <td align="left">Kayan</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">39</td>
 <td align="left">Bagobo</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="odd">
 <td align="left">40</td>
 <td align="left">Iranon</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 <tr class="even">
 <td align="left">41</td>
 <td align="left">Samal Bangingi</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.98</td>
 </tr>
 </tbody>
 </table>
@@ -17636,7 +17523,6 @@ number_of_years_completed_at_level_v106</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17644,13 +17530,11 @@ number_of_years_completed_at_level_v106</caption>
 <td align="left">Urban</td>
 <td align="right">2574</td>
 <td align="right">100</td>
-<td align="right">100</td>
 </tr>
 <tr class="even">
 <td align="left">Rural</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">100</td>
 </tr>
 </tbody>
 </table>
@@ -17844,22 +17728,14 @@ are <strong>traditional</strong>.</p>
 </blockquote>
 <div id="current_contraceptive_method" class="section level3">
 <h3>current_contraceptive_method</h3>
-<table style="width:99%;">
+<table>
 <caption>Distribution of current_contraceptive_method</caption>
-<colgroup>
-<col width="3%" />
-<col width="53%" />
-<col width="11%" />
-<col width="9%" />
-<col width="22%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left"></th>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -17868,147 +17744,126 @@ are <strong>traditional</strong>.</p>
 <td align="left">Not using</td>
 <td align="right">1785</td>
 <td align="right">69.35</td>
-<td align="right">69.35</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Pill</td>
 <td align="right">261</td>
 <td align="right">10.14</td>
-<td align="right">79.49</td>
 </tr>
 <tr class="odd">
 <td align="left">9</td>
 <td align="left">Withdrawal</td>
 <td align="right">185</td>
 <td align="right">7.19</td>
-<td align="right">86.68</td>
 </tr>
 <tr class="even">
 <td align="left">6</td>
 <td align="left">Female sterilization</td>
 <td align="right">112</td>
 <td align="right">4.35</td>
-<td align="right">91.03</td>
 </tr>
 <tr class="odd">
 <td align="left">4</td>
 <td align="left">Injections</td>
 <td align="right">82</td>
 <td align="right">3.19</td>
-<td align="right">94.22</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">IUD</td>
 <td align="right">42</td>
 <td align="right">1.63</td>
-<td align="right">95.85</td>
 </tr>
 <tr class="odd">
 <td align="left">8</td>
 <td align="left">Calendar or rhythm method/Periodic abstinence</td>
 <td align="right">39</td>
 <td align="right">1.52</td>
-<td align="right">97.37</td>
 </tr>
 <tr class="even">
 <td align="left">5</td>
 <td align="left">Male condom</td>
 <td align="right">34</td>
 <td align="right">1.32</td>
-<td align="right">98.69</td>
 </tr>
 <tr class="odd">
 <td align="left">11</td>
 <td align="left">Implants/Norplant</td>
 <td align="right">15</td>
 <td align="right">0.58</td>
-<td align="right">99.27</td>
 </tr>
 <tr class="even">
 <td align="left">13</td>
 <td align="left">Lactational amenorrhea (LAM)</td>
 <td align="right">15</td>
 <td align="right">0.58</td>
-<td align="right">99.85</td>
 </tr>
 <tr class="odd">
 <td align="left">10</td>
 <td align="left">Other traditional method</td>
 <td align="right">2</td>
 <td align="right">0.08</td>
-<td align="right">99.93</td>
 </tr>
 <tr class="even">
 <td align="left">7</td>
 <td align="left">Male sterilization</td>
 <td align="right">1</td>
 <td align="right">0.04</td>
-<td align="right">99.97</td>
 </tr>
 <tr class="odd">
 <td align="left">17</td>
 <td align="left">Standard days method (SDM)</td>
 <td align="right">1</td>
 <td align="right">0.04</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">12</td>
 <td align="left">Prolonged abstinence</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">14</td>
 <td align="left">Female condom</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">15</td>
 <td align="left">Emergency contraception</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">16</td>
 <td align="left">Other modern method</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">18</td>
 <td align="left">Patch</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">19</td>
 <td align="left">Mucus/Billing/Ovulation</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">20</td>
 <td align="left">Basal Body Temperature</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">21</td>
 <td align="left">Sympothermal</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 </tbody>
 </table>
@@ -18218,7 +18073,6 @@ current_contraceptive_method</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18227,28 +18081,24 @@ current_contraceptive_method</caption>
 <td align="left">No method</td>
 <td align="right">1785</td>
 <td align="right">69.35</td>
-<td align="right">69.35</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">Modern method</td>
 <td align="right">563</td>
 <td align="right">21.87</td>
-<td align="right">91.22</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Traditional method</td>
 <td align="right">226</td>
 <td align="right">8.78</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Folkloric method</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -18308,20 +18158,12 @@ current_use_by_method_type</caption>
 <h3>contraceptive_use_and_intention</h3>
 <table>
 <caption>Distribution of contraceptive_use_and_intention</caption>
-<colgroup>
-<col width="4%" />
-<col width="44%" />
-<col width="13%" />
-<col width="11%" />
-<col width="26%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left"></th>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18330,35 +18172,30 @@ current_use_by_method_type</caption>
 <td align="left">Does not intend to use</td>
 <td align="right">1356</td>
 <td align="right">52.68</td>
-<td align="right">52.68</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">Using modern method</td>
 <td align="right">563</td>
 <td align="right">21.87</td>
-<td align="right">74.55</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">Non-user - intends to use later</td>
 <td align="right">429</td>
 <td align="right">16.67</td>
-<td align="right">91.22</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Using traditional method</td>
 <td align="right">226</td>
 <td align="right">8.78</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="left">Never had sex</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -18442,7 +18279,6 @@ ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18451,21 +18287,18 @@ ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</caption>
 <td align="left">No</td>
 <td align="right">1503</td>
 <td align="right">58.39</td>
-<td align="right">58.39</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">NA</td>
 <td align="right">789</td>
 <td align="right">30.65</td>
-<td align="right">89.04</td>
 </tr>
 <tr class="odd">
 <td align="left">2</td>
 <td align="left">Yes</td>
 <td align="right">282</td>
 <td align="right">10.96</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -18544,20 +18377,12 @@ Fertility preference and ideal number of children
 <div id="fertility_preference" class="section level3">
 <h3>fertility_preference</h3>
 <table>
-<colgroup>
-<col width="4%" />
-<col width="46%" />
-<col width="13%" />
-<col width="10%" />
-<col width="25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left"></th>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18566,42 +18391,36 @@ Fertility preference and ideal number of children
 <td align="left">Have another</td>
 <td align="right">1182</td>
 <td align="right">45.92</td>
-<td align="right">45.92</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">No more</td>
 <td align="right">842</td>
 <td align="right">32.71</td>
-<td align="right">78.63</td>
 </tr>
 <tr class="odd">
 <td align="left">2</td>
 <td align="left">Undecided</td>
 <td align="right">380</td>
 <td align="right">14.76</td>
-<td align="right">93.39</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">Sterilized (respondent or partner)</td>
 <td align="right">113</td>
 <td align="right">4.39</td>
-<td align="right">97.78</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="left">Declared infecund</td>
 <td align="right">57</td>
 <td align="right">2.21</td>
-<td align="right">99.99</td>
 </tr>
 <tr class="even">
 <td align="left">6</td>
 <td align="left">Never had sex</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">99.99</td>
 </tr>
 </tbody>
 </table>
@@ -18655,7 +18474,6 @@ Intention to use and preferred future method
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18664,49 +18482,42 @@ Intention to use and preferred future method
 <td align="left">Does not intend</td>
 <td align="right">961</td>
 <td align="right">37.33</td>
-<td align="right">37.33</td>
 </tr>
 <tr class="even">
 <td align="left">7</td>
 <td align="left">NA</td>
 <td align="right">789</td>
 <td align="right">30.65</td>
-<td align="right">67.98</td>
 </tr>
 <tr class="odd">
 <td align="left">2</td>
 <td align="left">Use later</td>
 <td align="right">429</td>
 <td align="right">16.67</td>
-<td align="right">84.65</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">Unsure about use</td>
 <td align="right">395</td>
 <td align="right">15.35</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">1</td>
 <td align="left">In next 12 months</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">Unsure about timing</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">6</td>
 <td align="left">Never had sex</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -18714,22 +18525,14 @@ Intention to use and preferred future method
 </div>
 <div id="preferred_future_method" class="section level3">
 <h3>preferred_future_method</h3>
-<table style="width:99%;">
+<table>
 <caption>Distribution of preferred_future_method</caption>
-<colgroup>
-<col width="3%" />
-<col width="53%" />
-<col width="11%" />
-<col width="9%" />
-<col width="22%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left"></th>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18738,147 +18541,126 @@ Intention to use and preferred future method
 <td align="left">Not using</td>
 <td align="right">2145</td>
 <td align="right">83.33</td>
-<td align="right">83.33</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Pill</td>
 <td align="right">258</td>
 <td align="right">10.02</td>
-<td align="right">93.35</td>
 </tr>
 <tr class="odd">
 <td align="left">4</td>
 <td align="left">Injections</td>
 <td align="right">54</td>
 <td align="right">2.10</td>
-<td align="right">95.45</td>
 </tr>
 <tr class="even">
 <td align="left">5</td>
 <td align="left">Male condom</td>
 <td align="right">42</td>
 <td align="right">1.63</td>
-<td align="right">97.08</td>
 </tr>
 <tr class="odd">
 <td align="left">9</td>
 <td align="left">Withdrawal</td>
 <td align="right">21</td>
 <td align="right">0.82</td>
-<td align="right">97.90</td>
 </tr>
 <tr class="even">
 <td align="left">11</td>
 <td align="left">Implants/Norplant</td>
 <td align="right">15</td>
 <td align="right">0.58</td>
-<td align="right">98.48</td>
 </tr>
 <tr class="odd">
 <td align="left">6</td>
 <td align="left">Female sterilization</td>
 <td align="right">13</td>
 <td align="right">0.51</td>
-<td align="right">98.99</td>
 </tr>
 <tr class="even">
 <td align="left">8</td>
 <td align="left">Calendar or rhythm method/Periodic abstinence</td>
 <td align="right">12</td>
 <td align="right">0.47</td>
-<td align="right">99.46</td>
 </tr>
 <tr class="odd">
 <td align="left">3</td>
 <td align="left">IUD</td>
 <td align="right">6</td>
 <td align="right">0.23</td>
-<td align="right">99.69</td>
 </tr>
 <tr class="even">
 <td align="left">14</td>
 <td align="left">Female condom</td>
 <td align="right">3</td>
 <td align="right">0.12</td>
-<td align="right">99.81</td>
 </tr>
 <tr class="odd">
 <td align="left">18</td>
 <td align="left">Patch</td>
 <td align="right">3</td>
 <td align="right">0.12</td>
-<td align="right">99.93</td>
 </tr>
 <tr class="even">
 <td align="left">13</td>
 <td align="left">Lactational amenorrhea (LAM)</td>
 <td align="right">1</td>
 <td align="right">0.04</td>
-<td align="right">99.97</td>
 </tr>
 <tr class="odd">
 <td align="left">19</td>
 <td align="left">Mucus/Billing/Ovulation</td>
 <td align="right">1</td>
 <td align="right">0.04</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">7</td>
 <td align="left">Male sterilization</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">10</td>
 <td align="left">Other traditional method</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">12</td>
 <td align="left">Prolonged abstinence</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">15</td>
 <td align="left">Emergency contraception</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">16</td>
 <td align="left">Other modern method</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">17</td>
 <td align="left">Standard days method (SDM)</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="even">
 <td align="left">20</td>
 <td align="left">Basal Body Temperature</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 <tr class="odd">
 <td align="left">21</td>
 <td align="left">Sympothermal</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.01</td>
 </tr>
 </tbody>
 </table>
@@ -18900,7 +18682,6 @@ decision_maker_for_using_contraception</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18909,35 +18690,30 @@ decision_maker_for_using_contraception</caption>
 <td align="left">NA</td>
 <td align="right">1839</td>
 <td align="right">71.45</td>
-<td align="right">71.45</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">Joint decision</td>
 <td align="right">590</td>
 <td align="right">22.92</td>
-<td align="right">94.37</td>
 </tr>
 <tr class="odd">
 <td align="left">1</td>
 <td align="left">Mainly respondent</td>
 <td align="right">91</td>
 <td align="right">3.54</td>
-<td align="right">97.91</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Mainly husband, partner</td>
 <td align="right">52</td>
 <td align="right">2.02</td>
-<td align="right">99.93</td>
 </tr>
 <tr class="odd">
 <td align="left">4</td>
 <td align="left">Other</td>
 <td align="right">2</td>
 <td align="right">0.08</td>
-<td align="right">100.01</td>
 </tr>
 </tbody>
 </table>
@@ -18954,7 +18730,6 @@ decision_maker_for_not_using_contraception</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -18963,35 +18738,30 @@ decision_maker_for_not_using_contraception</caption>
 <td align="left">NA</td>
 <td align="right">2069</td>
 <td align="right">80.38</td>
-<td align="right">80.38</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">Joint decision</td>
 <td align="right">393</td>
 <td align="right">15.27</td>
-<td align="right">95.65</td>
 </tr>
 <tr class="odd">
 <td align="left">1</td>
 <td align="left">Mainly respondent</td>
 <td align="right">74</td>
 <td align="right">2.87</td>
-<td align="right">98.52</td>
 </tr>
 <tr class="even">
 <td align="left">2</td>
 <td align="left">Mainly husband, partner</td>
 <td align="right">38</td>
 <td align="right">1.48</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">4</td>
 <td align="left">Other</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19007,7 +18777,6 @@ decision_maker_for_not_using_contraception</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19016,49 +18785,42 @@ decision_maker_for_not_using_contraception</caption>
 <td align="left">After period ended</td>
 <td align="right">996</td>
 <td align="right">38.69</td>
-<td align="right">38.69</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">Middle of the cycle</td>
 <td align="right">683</td>
 <td align="right">26.53</td>
-<td align="right">65.22</td>
 </tr>
 <tr class="odd">
 <td align="left">7</td>
 <td align="left">Don’t Know</td>
 <td align="right">517</td>
 <td align="right">20.09</td>
-<td align="right">85.31</td>
 </tr>
 <tr class="even">
 <td align="left">4</td>
 <td align="left">Before period begins</td>
 <td align="right">177</td>
 <td align="right">6.88</td>
-<td align="right">92.19</td>
 </tr>
 <tr class="odd">
 <td align="left">5</td>
 <td align="left">At any time</td>
 <td align="right">171</td>
 <td align="right">6.64</td>
-<td align="right">98.83</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">During her period</td>
 <td align="right">30</td>
 <td align="right">1.17</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">6</td>
 <td align="left">Other</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19068,20 +18830,12 @@ decision_maker_for_not_using_contraception</caption>
 <h3>knowledge_of_any_contraceptive_method</h3>
 <table>
 <caption>Distribution of knowledge_of_any_contraceptive_method</caption>
-<colgroup>
-<col width="4%" />
-<col width="42%" />
-<col width="14%" />
-<col width="11%" />
-<col width="27%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left"></th>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19090,28 +18844,24 @@ decision_maker_for_not_using_contraception</caption>
 <td align="left">Knows modern method</td>
 <td align="right">2551</td>
 <td align="right">99.11</td>
-<td align="right">99.11</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">Knows no method</td>
 <td align="right">23</td>
 <td align="right">0.89</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="odd">
 <td align="left">2</td>
 <td align="left">Knows only folkloric method</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">Knows only traditional method</td>
 <td align="right">0</td>
 <td align="right">0.00</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19128,7 +18878,6 @@ can_women_get_pregnant_after_birth_and_before_period</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19137,21 +18886,18 @@ can_women_get_pregnant_after_birth_and_before_period</caption>
 <td align="left">Yes</td>
 <td align="right">1496</td>
 <td align="right">58.12</td>
-<td align="right">58.12</td>
 </tr>
 <tr class="even">
 <td align="left">3</td>
 <td align="left">Don’t Know</td>
 <td align="right">578</td>
 <td align="right">22.46</td>
-<td align="right">80.58</td>
 </tr>
 <tr class="odd">
 <td align="left">1</td>
 <td align="left">No</td>
 <td align="right">500</td>
 <td align="right">19.43</td>
-<td align="right">100.01</td>
 </tr>
 </tbody>
 </table>
@@ -19167,7 +18913,6 @@ heard_family_planning_on_radio_last_few_months</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19175,13 +18920,11 @@ heard_family_planning_on_radio_last_few_months</caption>
 <td align="left">No</td>
 <td align="right">1888</td>
 <td align="right">73.35</td>
-<td align="right">73.35</td>
 </tr>
 <tr class="even">
 <td align="left">Yes</td>
 <td align="right">686</td>
 <td align="right">26.65</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19198,7 +18941,6 @@ heard_family_planning_on_tv_last_few_months</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19207,14 +18949,12 @@ heard_family_planning_on_tv_last_few_months</caption>
 <td align="left">Yes</td>
 <td align="right">1607</td>
 <td align="right">62.43</td>
-<td align="right">62.43</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
 <td align="left">No</td>
 <td align="right">967</td>
 <td align="right">37.57</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19230,7 +18970,6 @@ heard_family_planning_in_newspaper_or_magazine_last_few_months</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19238,13 +18977,11 @@ heard_family_planning_in_newspaper_or_magazine_last_few_months</caption>
 <td align="left">No</td>
 <td align="right">1877</td>
 <td align="right">72.92</td>
-<td align="right">72.92</td>
 </tr>
 <tr class="even">
 <td align="left">Yes</td>
 <td align="right">697</td>
 <td align="right">27.08</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19260,7 +18997,6 @@ heard_family_planning_by_text_messages_on_mobile_phone</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19268,13 +19004,11 @@ heard_family_planning_by_text_messages_on_mobile_phone</caption>
 <td align="left">No</td>
 <td align="right">2416</td>
 <td align="right">93.86</td>
-<td align="right">93.86</td>
 </tr>
 <tr class="even">
 <td align="left">Yes</td>
 <td align="right">158</td>
 <td align="right">6.14</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19290,7 +19024,6 @@ read_information_about_contraception_on_the_internet</caption>
 <th align="left">Category</th>
 <th align="right">Frequency</th>
 <th align="right">Percent</th>
-<th align="right">Cumulative_Percent</th>
 </tr>
 </thead>
 <tbody>
@@ -19298,13 +19031,11 @@ read_information_about_contraception_on_the_internet</caption>
 <td align="left">No</td>
 <td align="right">1406</td>
 <td align="right">54.62</td>
-<td align="right">54.62</td>
 </tr>
 <tr class="even">
 <td align="left">Yes</td>
 <td align="right">1168</td>
 <td align="right">45.38</td>
-<td align="right">100.00</td>
 </tr>
 </tbody>
 </table>
@@ -19390,7 +19121,7 @@ percentages so the pattern is visible.</p>
 <td align="right">1785</td>
 <td align="right">0.069</td>
 <td align="right">0.005</td>
-<td align="left">0.07389</td>
+<td align="left">0.07419</td>
 </tr>
 <tr class="odd">
 <td align="left">28</td>
@@ -19399,7 +19130,7 @@ percentages so the pattern is visible.</p>
 <td align="right">1785</td>
 <td align="right">0.053</td>
 <td align="right">0.003</td>
-<td align="left">0.6382</td>
+<td align="left">0.6351</td>
 </tr>
 <tr class="even">
 <td align="left">1</td>
@@ -19990,10 +19721,10 @@ ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</caption>
 </tbody>
 </table>
 </div>
-<div id="wealth_index-x-ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant-cramérs-v-0.069-v²-0.005-p-0.07389" class="section level3">
+<div id="wealth_index-x-ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant-cramérs-v-0.069-v²-0.005-p-0.07419" class="section level3">
 <h3>wealth_index x
 ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant (Cramér’s
-V = 0.069, V² = 0.005, p 0.07389)</h3>
+V = 0.069, V² = 0.005, p 0.07419)</h3>
 <table>
 <caption>Counts: wealth_index x
 ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</caption>
@@ -20071,10 +19802,10 @@ ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</caption>
 </tbody>
 </table>
 </div>
-<div id="religion-x-ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant-cramérs-v-0.053-v²-0.003-p-0.6382" class="section level3">
+<div id="religion-x-ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant-cramérs-v-0.053-v²-0.003-p-0.6351" class="section level3">
 <h3>religion x
 ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant (Cramér’s
-V = 0.053, V² = 0.003, p 0.6382)</h3>
+V = 0.053, V² = 0.003, p 0.6351)</h3>
 <table>
 <caption>Counts: religion x
 ever_used_anything_or_tried_to_delay_or_avoid_getting_pregnant</caption>

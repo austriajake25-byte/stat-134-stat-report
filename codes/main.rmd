@@ -978,7 +978,6 @@ freq_table <- function(x) {
         stringsAsFactors = FALSE
     )
     df <- df[order(-df$Frequency), ]
-    df$Cumulative_Percent <- round(cumsum(df$Percent), 2)
     df
 }
 
